@@ -35,13 +35,13 @@ export default function ForgotPasswordForm() {
           <AuthHeader
             badge="Password Recovery"
             title="Reset your password"
-            subtitle="We'll send you a reset link"
+            subtitle="We&apos;ll send you a reset link"
           />
 
           <div className="rounded-2xl border border-[#C98A2C]/20 bg-slate-950/70 p-5 text-sm leading-7 text-slate-400 text-center w-full shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
             <p className="font-semibold uppercase tracking-[0.2em] text-[#F2C97D] whitespace-normal">Recover access</p>
             <p className="mt-3 break-words text-slate-400">
-              Enter your email and we'll send the reset instructions straight to your inbox.
+              Enter your email and we&apos;ll send the reset instructions straight to your inbox.
             </p>
           </div>
         </div>
