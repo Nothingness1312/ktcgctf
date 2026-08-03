@@ -89,7 +89,11 @@ const WAYPOINTS = [
 // wave. This replaces any decode/scramble gimmick with an actual physical
 // gesture: raising a flag, since that's literally what the product is named for.
 // ---------------------------------------------------------------------------
-function FlagHoist({ text }) {
+interface FlagHoistProps {
+  text: string
+}
+
+function FlagHoist({ text }: FlagHoistProps) {
   const reduceMotion = useReducedMotion()
 
   return (
