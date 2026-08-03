@@ -23,7 +23,7 @@ export default function RegisterPage() {
 
   return (
     <AuthPageShell>
-      <div className="w-full max-w-lg">
+      <div className="w-full max-w-5xl">
         <RegisterForm />
       </div>
     </AuthPageShell>

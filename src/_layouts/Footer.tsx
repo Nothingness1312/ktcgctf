@@ -1,98 +1,112 @@
 import React from 'react'
 import APP from '@/config'
-import { VERSION, BUILD_TIME } from "@/version";
+import { VERSION, BUILD_TIME } from '@/version'
 import { Github, Coffee, Code2, Shield } from 'lucide-react'
-import { SURFACE_GLASS_CARD_COMPACT_CLASS } from '@/shared/styles'
+
+const GROUND = '#07111d'
+const TEXT = '#F3EFE3'
+const TEXT_DIM = 'rgba(243, 239, 227, 0.72)'
+const PINE = '#33513F'
+const FLAG_RED = '#C1442D'
+const TRAIL_GOLD = '#C98A2C'
+const HAIRLINE = 'rgba(243, 239, 227, 0.12)'
+
+const TAG_CARD = 'group flex items-center gap-3 rounded-xl border px-3 py-3 transition-colors'
 
 const Footer: React.FC = () => {
   return (
-    <footer className="relative z-10 mt-auto w-full border-t border-gray-200/70 py-8 dark:border-gray-800/80">
-      <div className="max-w-6xl mx-auto px-6">
+    <footer className="relative z-10 mt-auto w-full border-t border-slate-800/70 bg-[radial-gradient(circle_at_top_left,rgba(51,81,63,0.18),transparent_34%),linear-gradient(135deg,#07111d_0%,#0f172a_100%)] text-slate-200">
+      <div className="flex h-[3px] w-full" aria-hidden="true">
+        <div className="flex-1" style={{ background: PINE }} />
+        <div className="flex-1" style={{ background: TRAIL_GOLD }} />
+        <div className="flex-1" style={{ background: FLAG_RED }} />
+      </div>
 
-        {/* Layout 3 Kolom Presisi (33% masing-masing) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 items-center gap-8">
-
-          {/* KOLOM KIRI: Brand & Build */}
-          <div className="flex flex-col items-center md:items-start space-y-2 overflow-hidden">
-            <div className="flex items-center gap-2">
-              <Shield className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0" />
-              <a
-                href={APP.nxctf.nxctf_url}
-                target="_blank"
-                rel="noopener"
-                className="text-lg font-black tracking-tighter text-gray-900 dark:text-white uppercase leading-none transition-colors hover:text-blue-600 dark:hover:text-blue-400"
-                title={`${APP.nxctf.nxctf_title} website`}
-              >
-                {APP.shortName}<span className="text-blue-600"></span>
-              </a>
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr_0.95fr] lg:items-start">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/70 px-3 py-1.5">
+              <Shield className="h-4 w-4" style={{ color: TRAIL_GOLD }} />
+              <span className="text-[10px] font-semibold uppercase tracking-[0.24em] text-slate-300">
+                Field operations
+              </span>
             </div>
 
-            <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400 uppercase tracking-wider">
-              <span className="px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-600 dark:text-blue-400/80 font-mono">
-                V{VERSION}
+            <div>
+              <h2 className="text-2xl font-serif font-black uppercase tracking-tight" style={{ color: TEXT }}>
+                {APP.fullName}
+              </h2>
+              <p className="mt-2 max-w-xl text-sm leading-7" style={{ color: TEXT_DIM }}>
+                {APP.description}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.22em]">
+              <span className="rounded-full border border-[rgba(51,81,63,0.35)] bg-[rgba(51,81,63,0.16)] px-2.5 py-1" style={{ color: PINE }}>
+                v{VERSION}
               </span>
-              <span className="opacity-30">|</span>
-              <span className="font-mono text-[9px]">{BUILD_TIME.split('T')[0]}</span>
+              <span className="text-slate-500">built {BUILD_TIME.split('T')[0]}</span>
             </div>
           </div>
 
-          {/* KOLOM TENGAH: Support & Links */}
-          <div className="flex flex-col items-center justify-center space-y-4">
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[10px] font-black uppercase tracking-widest text-gray-500 dark:text-gray-400">
-              <a href={APP.nxctf.nxctf_url} className="hover:text-blue-500 transition-colors">Site</a>
-              <a href={APP.nxctf.nxctf_github} className="hover:text-blue-500 transition-colors">Repo</a>
-              <a href={APP.nxctf.nxctf_docs} className="hover:text-blue-500 transition-colors">Docs</a>
-              <a href={APP.links.discord} className="hover:text-blue-500 transition-colors">Discord</a>
+          <div className="flex flex-col items-start gap-4 lg:pt-2">
+            <div className="flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[0.22em]" style={{ color: TEXT_DIM }}>
+              <a href={APP.nxctf.nxctf_url} className="transition-colors hover:text-[#E3B04F]">Site</a>
+              <a href={APP.nxctf.nxctf_github} className="transition-colors hover:text-[#E3B04F]">Repo</a>
+              <a href={APP.nxctf.nxctf_docs} className="transition-colors hover:text-[#E3B04F]">Docs</a>
+              <a href={APP.links.discord} className="transition-colors hover:text-[#E3B04F]">Discord</a>
             </div>
 
             <a
               href={APP.nxctf.nxctf_donation}
               target="_blank"
               rel="noopener"
-              className="group flex items-center gap-2 rounded-full border border-blue-500/20 bg-blue-600/5 px-3 py-2 text-blue-600 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-blue-500/40 hover:bg-blue-500/10 hover:text-blue-700 dark:bg-blue-400/5 dark:text-blue-400 dark:hover:text-blue-300"
+              className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.2em] transition-transform hover:-translate-y-0.5"
+              style={{
+                background: TRAIL_GOLD,
+                color: '#07111d',
+              }}
             >
-              <Coffee size={14} className="text-blue-500" />
-              <span className="text-[11px] font-bold uppercase tracking-wider">Support Dev</span>
+              <Coffee size={14} />
+              Support dev
             </a>
           </div>
 
-          {/* KOLOM KANAN: Developer & Social (Gaya Favorit Lo) */}
-          <div className="flex items-center justify-center md:justify-end gap-3">
-            {/* Org Link */}
+          <div className="flex flex-col items-start gap-3 lg:items-end lg:pt-2">
             <a
               href={APP.nxctf.nxctf_github_org}
               target="_blank"
-              className={`group flex items-center gap-3 py-3 pl-3 pr-4 ${SURFACE_GLASS_CARD_COMPACT_CLASS} hover:border-blue-500/40`}
+              className={TAG_CARD}
+              style={{ borderColor: HAIRLINE, background: 'rgba(15, 23, 42, 0.7)' }}
               title="Organization"
             >
-              <div className="p-1 rounded-lg bg-blue-500/10 text-blue-600 group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                <Github size={18} />
+              <div className="rounded-lg p-1.5" style={{ background: `${PINE}1F`, color: PINE }}>
+                <Github size={16} />
               </div>
-              <div className="flex flex-col items-start leading-none">
-                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Org</span>
-                <span className="text-xs font-black text-gray-900 dark:text-white group-hover:text-blue-500 transition-colors">{APP.nxctf.nxctf_title}</span>
+              <div className="flex flex-col leading-none">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: TEXT_DIM }}>Org</span>
+                <span className="mt-1 text-sm font-semibold" style={{ color: TEXT }}>{APP.nxctf.nxctf_title}</span>
               </div>
             </a>
 
-            {/* Personal Link Card */}
             <a
               href={APP.nxctf.nxctf_author}
               target="_blank"
-              className={`group flex items-center gap-3 py-3 pl-3 pr-4 ${SURFACE_GLASS_CARD_COMPACT_CLASS} hover:border-blue-500/40`}
+              className={TAG_CARD}
+              style={{ borderColor: HAIRLINE, background: 'rgba(15, 23, 42, 0.7)' }}
             >
-              <div className="p-1 rounded-lg bg-blue-500/10 text-blue-600 group-hover:bg-blue-500 group-hover:text-white transition-colors">
-                <Code2 size={16} />
+              <div className="rounded-lg p-1.5" style={{ background: `${PINE}1F`, color: PINE }}>
+                <Code2 size={15} />
               </div>
-              <div className="flex flex-col items-start leading-none">
-                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-tighter">Creator</span>
-                <span className="text-xs font-black text-gray-900 dark:text-white group-hover:text-blue-500 transition-colors">Aria Fatah</span>
+              <div className="flex flex-col leading-none">
+                <span className="text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: TEXT_DIM }}>Creator</span>
+                <span className="mt-1 text-sm font-semibold" style={{ color: TEXT }}>Aria Fatah</span>
               </div>
             </a>
           </div>
-
         </div>
-      </div >
-    </footer >
+      </div>
+    </footer>
   )
 }
 

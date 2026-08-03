@@ -37,8 +37,8 @@ export default function GoogleLoginButton() {
       </button>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
-          <AlertCircle className="h-4 w-4 flex-none" />
+        <div className="flex w-full items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
+          <AlertCircle className="h-4 w-4" />
           {error}
         </div>
       )}

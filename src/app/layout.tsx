@@ -1,9 +1,7 @@
 import type { Metadata } from 'next'
 import { headers } from 'next/headers'
-// @ts-ignore: side-effect CSS import without type declarations
-import 'react-medium-image-zoom/dist/styles.css'
-// @ts-ignore: side-effect CSS import without type declarations
-import './globals.css'
+import './tailwind.css'
+import './zoom.css'
 
 import { Toaster } from "react-hot-toast"
 import Navbar from '@/_layouts/Navbar'

@@ -37,28 +37,30 @@ export default function ChallengePageTabs({
         className
       )}
     >
-      <AppTabs
-        items={[
-          {
-            value: 'challenges',
-            label: <span className={cn(iconOnly && 'text-[11px] font-semibold')}>Challenges</span>,
-            icon: Flag
-          },
-          {
-            value: 'events',
-            label: <span className={cn(iconOnly && 'text-[11px] font-semibold')}>Events</span>,
-            icon: Zap
-          },
-        ]}
-        value={currentTab}
-        onValueChange={onTabChange}
-        className={cn(iconOnly ? 'w-full xl:w-[176px]' : 'w-full sm:w-auto xl:w-full')}
-        size={compact ? 'sm' : 'md'}
-        stretch={true}
-        hideActiveLabel={iconOnly}
-        collapseActive={iconOnly}
-        ariaLabel="Challenge page tabs"
-      />
+      <div className="w-full rounded-[20px] border border-slate-800/70 bg-slate-900/70 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
+        <AppTabs
+          items={[
+            {
+              value: 'challenges',
+              label: <span className={cn(iconOnly && 'text-[11px] font-semibold')}>Challenges</span>,
+              icon: Flag
+            },
+            {
+              value: 'events',
+              label: <span className={cn(iconOnly && 'text-[11px] font-semibold')}>Events</span>,
+              icon: Zap
+            },
+          ]}
+          value={currentTab}
+          onValueChange={onTabChange}
+          className={cn(iconOnly ? 'w-full xl:w-[176px]' : 'w-full sm:w-auto xl:w-full')}
+          size={compact ? 'sm' : 'md'}
+          stretch={true}
+          hideActiveLabel={iconOnly}
+          collapseActive={iconOnly}
+          ariaLabel="Challenge page tabs"
+        />
+      </div>
 
       {showSummary && !compact && (
         <ChallengeEventSummary

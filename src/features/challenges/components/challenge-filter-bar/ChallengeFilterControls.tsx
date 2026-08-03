@@ -81,7 +81,7 @@ export default function ChallengeFilterControls({
 
   return (
     <form
-      className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap"
+      className="flex w-full flex-wrap items-center gap-2 rounded-[20px] border border-slate-800/70 bg-slate-900/60 p-2 lg:w-auto lg:flex-nowrap"
       onSubmit={(event) => event.preventDefault()}
     >
       {showSearch && (

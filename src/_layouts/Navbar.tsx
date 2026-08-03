@@ -12,14 +12,6 @@ import APP from '@/config'
 import ImageWithFallback from '@/shared/components/ImageWithFallback'
 import { useAuth } from '@/shared/contexts/AuthContext'
 import { useTheme } from '@/shared/contexts/ThemeContext'
-import {
-  SURFACE_NAVBAR_CLASS,
-  SURFACE_NAV_DROPDOWN_CLASS,
-  SURFACE_NAV_DROPDOWN_ITEM_CLASS,
-  SURFACE_NAV_LINK_ACTIVE_CLASS,
-  SURFACE_NAV_LINK_BASE_CLASS,
-  SURFACE_NAV_LINK_IDLE_CLASS,
-} from '@/shared/styles'
 
 // Internal Imports
 const NavbarLogsButton = dynamic(() => import('./components/NavbarLogsButton'), {
@@ -35,6 +27,35 @@ const DevConfig = dynamic(() => import('@/widgets/dev-config'), {
 })
 
 const DEFAULT_NAVBAR_LOGO_SRC = '/logo.svg'
+
+// ---------------------------------------------------------------------------
+// DESIGN DIRECTION — carries the "field map" language from the homepage
+// into the navbar: parchment surface, pine/gold/flag-red tri-stripe as a
+// banner trim, trail-marker underlines instead of pill nav states, and
+// ribbon-cut CTA buttons instead of rounded ones. Same component logic,
+// none of the generic surface-token styling.
+// ---------------------------------------------------------------------------
+const INK = '#FFFFFF'
+const PARCHMENT = '#F3EFE3'
+const PINE = '#33513F'
+const FLAG_RED = '#C1442D'
+const TRAIL_GOLD = '#C98A2C'
+const HAIRLINE = 'rgba(43,42,37,0.12)'
+
+const NAV_LINK_BASE =
+  'inline-flex items-center gap-1.5 px-0.5 pb-0.5 text-[15px] font-semibold border-b-2 transition-colors whitespace-nowrap'
+const NAV_LINK_ACTIVE = `border-[${TRAIL_GOLD}] text-white`
+const NAV_LINK_IDLE = `border-transparent text-slate-300 hover:text-white hover:border-[${PINE}]/35`
+
+const CTA_BUTTON =
+  'inline-flex items-center justify-center gap-2 font-bold text-sm transition-colors shadow-sm'
+const CTA_RIBBON =
+  'polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%)'
+
+const DROPDOWN_PANEL =
+  `absolute left-0 mt-2 min-w-[13rem] bg-slate-950/95 border border-[rgba(243,239,227,0.12)] shadow-[0_6px_18px_rgba(15,23,42,0.35)] py-1 z-50`
+const DROPDOWN_ITEM =
+  `flex items-center gap-2 px-4 py-2 text-[13px] font-medium text-slate-100 hover:bg-[rgba(51,81,63,0.18)] hover:text-white transition-colors`
 
 function normalizeNavbarImageSrc(src?: string | null, fallback: string | null = null) {
   const value = String(src || '').trim()
@@ -118,7 +139,7 @@ export default function Navbar() {
   const scoreboardActive = routeActive('/scoreboard') || routeActive('/teams/scoreboard')
   const infoActive = routeActive('/info') || routeActive('/rules')
   const navLinkClass = (active = false) =>
-    `${SURFACE_NAV_LINK_BASE_CLASS} ${active ? SURFACE_NAV_LINK_ACTIVE_CLASS : SURFACE_NAV_LINK_IDLE_CLASS}`
+    `${NAV_LINK_BASE} ${active ? NAV_LINK_ACTIVE : NAV_LINK_IDLE}`
 
   useEffect(() => {
     if (!scoreboardOpen) return
@@ -161,283 +182,283 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={SURFACE_NAVBAR_CLASS}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-0">
-          <div className="flex justify-between h-14 items-center">
-            {/* Logo */}
-            <div className="flex items-center space-x-8">
-              <Link
-                href="/"
-                className="group flex items-center gap-2 caret-transparent rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-0"
-                data-tour="navbar-logo"
-              >
-                <ImageWithFallback
-                  src={logoSrc}
-                  alt={`${APP.shortName} logo`}
-                  size={42}
-                  className="rounded-full"
-                />
-                <span className={`text-[1.35rem] font-extrabold tracking-wide ${theme === 'dark' ? 'text-white' : 'text-gray-900'} transition-all duration-200 group-hover:text-blue-500 dark:group-hover:text-blue-400`}>{APP.shortName}</span>
-              </Link>
+      <nav className="sticky top-0 z-50 border-b border-slate-800/70 bg-[rgba(15,23,42,0.96)] backdrop-blur-sm shadow-[0_15px_40px_rgba(15,23,42,0.3)]">
+        {/* tri-stripe banner trim — same three colors as the hero flag */}
+        <div className="flex h-[3px] w-full" aria-hidden="true">
+          <div className="flex-1" style={{ background: PINE }} />
+          <div className="flex-1" style={{ background: TRAIL_GOLD }} />
+          <div className="flex-1" style={{ background: FLAG_RED }} />
+        </div>
 
-              {/* Desktop menu */}
-              <div className="hidden md:flex space-x-2">
-                {authReady && user && (
-                  <Link
-                    href="/challenges"
-                    className={navLinkClass(routeActive('/challenges'))}
-                    data-tour="navbar-challenges"
+        <div className="border-b border-slate-800/50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="flex justify-between items-center h-16 gap-5">
+              {/* Logo */}
+              <div className="flex items-center space-x-8">
+                <Link
+                  href="/"
+                  className="group flex items-center gap-2 caret-transparent rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33513F]/40 focus-visible:ring-offset-0"
+                  data-tour="navbar-logo"
+                >
+                  <ImageWithFallback
+                    src={logoSrc}
+                    alt={`${APP.shortName} logo`}
+                    size={38}
+                    className="rounded-full"
+                  />
+                  <span
+                    className="text-[1.3rem] font-serif font-black uppercase tracking-tight transition-colors duration-150"
+                    style={{ color: INK }}
                   >
-                    <Flag size={18} className="mr-1" /> Challenges
-                  </Link>
-                )}
+                    <span className="group-hover:text-[#C1442D] transition-colors">{APP.shortName}</span>
+                  </span>
+                </Link>
 
-                {authReady && user && scoreboardOptionCount > 0 && (
-                  scoreboardOptionCount === 1 ? (
+                {/* Desktop menu */}
+                <div className="hidden md:flex items-center space-x-6">
+                  {authReady && user && (
                     <Link
-                      href={showTeamScoreboard ? '/teams/scoreboard' : '/scoreboard'}
-                      className={navLinkClass(scoreboardActive)}
-                      data-tour="navbar-scoreboard"
+                      href="/challenges"
+                      className={navLinkClass(routeActive('/challenges'))}
+                      data-tour="navbar-challenges"
                     >
-                      <Trophy size={18} className="mr-1" /> Scoreboard
+                      <Flag size={16} /> Challenges
                     </Link>
-                  ) : (
-                    <div ref={scoreboardMenuRef} className="relative">
-                      <button
-                        type="button"
-                        data-tour="navbar-scoreboard"
-                        onClick={() => setScoreboardOpen((v) => !v)}
+                  )}
+
+                  {authReady && user && scoreboardOptionCount > 0 && (
+                    scoreboardOptionCount === 1 ? (
+                      <Link
+                        href={showTeamScoreboard ? '/teams/scoreboard' : '/scoreboard'}
                         className={navLinkClass(scoreboardActive)}
+                        data-tour="navbar-scoreboard"
                       >
-                        <Trophy size={18} className="mr-1" /> Scoreboard
-                        <ChevronDown className={`ml-1 h-3.5 w-3.5 opacity-70 transition-transform ${scoreboardOpen ? 'rotate-180' : ''}`} aria-hidden />
-                      </button>
-                      {scoreboardOpen && (
-                        <div className={SURFACE_NAV_DROPDOWN_CLASS}>
-                          {showUserScoreboard && (
-                            <Link
-                              href="/scoreboard"
-                              onClick={() => setScoreboardOpen(false)}
-                              className={SURFACE_NAV_DROPDOWN_ITEM_CLASS}
-                            >
-                              <span className="flex items-center">
-                                <User size={18} className="mr-1" />
-                                User Scoreboard
-                              </span>
-                            </Link>
-                          )}
-                          {showTeamScoreboard && (
-                            <Link
-                              href="/teams/scoreboard"
-                              onClick={() => setScoreboardOpen(false)}
-                              className={SURFACE_NAV_DROPDOWN_ITEM_CLASS}
-                            >
-                              <span className="flex items-center">
-                                <Users size={18} className="mr-1" />
-                                Team Scoreboard
-                              </span>
-                            </Link>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  )
-                )}
+                        <Trophy size={16} /> Scoreboard
+                      </Link>
+                    ) : (
+                      <div ref={scoreboardMenuRef} className="relative">
+                        <button
+                          type="button"
+                          data-tour="navbar-scoreboard"
+                          onClick={() => setScoreboardOpen((v) => !v)}
+                          className={navLinkClass(scoreboardActive)}
+                        >
+                          <Trophy size={16} /> Scoreboard
+                          <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform ${scoreboardOpen ? 'rotate-180' : ''}`} aria-hidden />
+                        </button>
+                        {scoreboardOpen && (
+                          <div className={DROPDOWN_PANEL}>
+                            {showUserScoreboard && (
+                              <Link
+                                href="/scoreboard"
+                                onClick={() => setScoreboardOpen(false)}
+                                className={DROPDOWN_ITEM}
+                              >
+                                <User size={16} />
+                                User scoreboard
+                              </Link>
+                            )}
+                            {showTeamScoreboard && (
+                              <Link
+                                href="/teams/scoreboard"
+                                onClick={() => setScoreboardOpen(false)}
+                                className={DROPDOWN_ITEM}
+                              >
+                                <Users size={16} />
+                                Team scoreboard
+                              </Link>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )
+                  )}
 
-                {authReady && user && APP.teams.enabled && (
-                  <Link
-                    href="/teams"
-                    className={navLinkClass(routeActive('/teams') && !routeActive('/teams/scoreboard'))}
-                  >
-                    <Users size={18} className="mr-1" /> Teams
-                  </Link>
-                )}
+                  {authReady && user && APP.teams.enabled && (
+                    <Link
+                      href="/teams"
+                      className={navLinkClass(routeActive('/teams') && !routeActive('/teams/scoreboard'))}
+                    >
+                      <Users size={16} /> Teams
+                    </Link>
+                  )}
 
-                {/* Info Dropdown */}
-                <div ref={docsMenuRef} className="relative">
-                  <button
-                    type="button"
-                    data-tour="navbar-docs"
-                    onClick={() => setDocsOpen((v) => !v)}
-                    className={navLinkClass(infoActive)}
-                  >
-                    <Compass size={18} className="mr-1" /> Info
-                    <ChevronDown className={`ml-1 h-3.5 w-3.5 opacity-70 transition-transform ${docsOpen ? 'rotate-180' : ''}`} aria-hidden />
-                  </button>
-                  {docsOpen && (
-                    <div className={SURFACE_NAV_DROPDOWN_CLASS}>
-                      <Link
-                        href="/info"
-                        onClick={() => setDocsOpen(false)}
-                        className={SURFACE_NAV_DROPDOWN_ITEM_CLASS}
-                        data-tour="navbar-info"
-                      >
-                        <span className="flex items-center">
-                          <Compass size={18} className="mr-1" />
+                  {/* Info Dropdown */}
+                  <div ref={docsMenuRef} className="relative">
+                    <button
+                      type="button"
+                      data-tour="navbar-docs"
+                      onClick={() => setDocsOpen((v) => !v)}
+                      className={`${navLinkClass(infoActive)} !text-white`}
+                    >
+                      <Compass size={16} /> Info
+                      <ChevronDown className={`h-3.5 w-3.5 opacity-70 transition-transform ${docsOpen ? 'rotate-180' : ''}`} aria-hidden />
+                    </button>
+                    {docsOpen && (
+                      <div className={DROPDOWN_PANEL}>
+                        <Link
+                          href="/info"
+                          onClick={() => setDocsOpen(false)}
+                          className={DROPDOWN_ITEM}
+                          data-tour="navbar-info"
+                        >
+                          <Compass size={16} />
                           Info
-                        </span>
-                      </Link>
-                      <Link
-                        href="/rules"
-                        onClick={() => setDocsOpen(false)}
-                        className={SURFACE_NAV_DROPDOWN_ITEM_CLASS}
-                        data-tour="navbar-rules"
-                      >
-                        <span className="flex items-center">
-                          <Gavel size={18} className="mr-1" />
+                        </Link>
+                        <Link
+                          href="/rules"
+                          onClick={() => setDocsOpen(false)}
+                          className={DROPDOWN_ITEM}
+                          data-tour="navbar-rules"
+                        >
+                          <Gavel size={16} />
                           Rules
+                        </Link>
+                        <Link
+                          href={APP.nxctf.nxctf_docs}
+                          target="_blank"
+                          onClick={() => setDocsOpen(false)}
+                          className={DROPDOWN_ITEM}
+                          data-tour="navbar-docs"
+                        >
+                          <BookOpen size={16} />
+                          Docs
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+
+                  {authReady && adminStatus && user && (
+                    <Link
+                      href={globalAdminStatus ? '/admin/overview' : '/admin/challenges'}
+                      className={navLinkClass(routeActive('/admin'))}
+                    >
+                      <Shield size={16} /> Admin
+                    </Link>
+                  )}
+                </div>
+              </div>
+
+              {/* Right section */}
+              <div className="flex items-center space-x-5">
+                <div className="hidden sm:flex items-center space-x-3">
+                  {!authReady ? (
+                    <div
+                      className="flex h-9 min-w-24 items-center justify-center border"
+                      style={{ borderColor: HAIRLINE, color: `${INK}99` }}
+                    >
+                      <Loader2 className="h-4 w-4 animate-spin" aria-label="Loading navigation" />
+                    </div>
+                  ) : user ? (
+                    <>
+                      <Link
+                        href="/profile"
+                        className="group flex items-center gap-2 caret-transparent rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#33513F]/40 focus-visible:ring-offset-0"
+                        data-tour="navbar-profile"
+                      >
+                        <ImageWithFallback src={avatarSrc} alt={user.username} size={34} className="rounded-full" />
+                        <span
+                          className="text-[15px] font-semibold transition-colors duration-150 group-hover:text-[#C1442D] truncate whitespace-nowrap max-w-[100px] md:max-w-[160px] block"
+                          style={{ color: INK }}
+                          title={user.username}
+                        >
+                          {user.username}
                         </span>
+                      </Link>
+                      <button
+                        onClick={handleLogout}
+                        className={`${CTA_BUTTON} hidden md:inline-flex pl-4 pr-5 py-2 text-[#F3EFE3]`}
+                        style={{
+                          background: FLAG_RED,
+                          clipPath: CTA_RIBBON,
+                        }}
+                      >
+                        Leave camp
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/login"
+                        className={`${CTA_BUTTON} pl-4 pr-6 py-2 text-[#F3EFE3]`}
+                        style={{
+                          background: PINE,
+                          clipPath: CTA_RIBBON,
+                        }}
+                      >
+                        Login
                       </Link>
                       <Link
-                        href={APP.nxctf.nxctf_docs}
-                        target="_blank"
-                        onClick={() => setDocsOpen(false)}
-                        className={SURFACE_NAV_DROPDOWN_ITEM_CLASS}
-                        data-tour="navbar-docs"
+                        href="/register"
+                        className={`${CTA_BUTTON} px-4 py-2 bg-[rgba(243,239,227,0.14)]`}
+                        style={{ borderColor: 'rgba(243,239,227,0.25)', color: 'white', borderWidth: '2px', clipPath: CTA_RIBBON }}
                       >
-                        <span className="flex items-center">
-                          <BookOpen size={18} className="mr-1" />
-                          Docs
-                        </span>
+                        Register
                       </Link>
-                    </div>
+                    </>
                   )}
                 </div>
 
-                {authReady && adminStatus && user && (
-                  <Link
-                    href={globalAdminStatus ? '/admin/overview' : '/admin/challenges'}
-                    className={navLinkClass(routeActive('/admin'))}
-                  >
-                    <Shield size={18} className="mr-1" /> Admin
-                  </Link>
+                {/* Notifications */}
+                {authReady && user && (
+                  <NavbarNotifications theme={theme} globalAdminStatus={globalAdminStatus} />
                 )}
+
+                {/* Logs Icon */}
+                {authReady && user && (
+                  <NavbarLogsButton theme={theme} pathname={pathname} />
+                )}
+
+                {/* Dev Config Widget */}
+                <DevConfig />
+
+                {/* Mobile toggle */}
+                <button
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  className="md:hidden p-2 transition-all duration-150"
+                  style={{ color: `${INK}99` }}
+                >
+                  {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+                </button>
               </div>
             </div>
 
-            {/* Right section */}
-            <div className="flex items-center space-x-5">
-              <div className="hidden sm:flex items-center space-x-3">
-                {!authReady ? (
-                  <div className="flex h-9 min-w-24 items-center justify-center rounded-lg border border-gray-200/70 bg-white/50 text-gray-500 shadow-sm backdrop-blur-md dark:border-gray-800/80 dark:bg-[#111622]/60 dark:text-gray-400">
-                    <Loader2 className="h-4 w-4 animate-spin" aria-label="Loading navigation" />
-                  </div>
-                ) : user ? (
-                  <>
-                    <Link
-                      href="/profile"
-                      className="group flex items-center gap-2 caret-transparent rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/40 focus-visible:ring-offset-0"
-                      data-tour="navbar-profile"
-                    >
-                      <ImageWithFallback src={avatarSrc} alt={user.username} size={36} className="rounded-full" />
-                      <span
-                        className={`text-[15px] font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'} transition-all duration-150 group-hover:text-blue-500 dark:group-hover:text-blue-400 truncate whitespace-nowrap max-w-[100px] md:max-w-[160px] block`}
-                        title={user.username}
-                      >
-                        {user.username}
-                      </span>
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="hidden md:block bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150"
-                    >
-                      Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link
-                      href="/login"
-                      className={`px-4 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150 ${theme === 'dark' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
-                    >
-                      Login
-                    </Link>
-                    <Link
-                      href="/register"
-                      className={`px-4 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150 ${theme === 'dark' ? 'bg-gray-800 hover:bg-gray-700 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}
-                    >
-                      Register
-                    </Link>
-                  </>
-                )}
-              </div>
-
-              {/* Notifications */}
-              {authReady && user && (
-                <NavbarNotifications theme={theme} globalAdminStatus={globalAdminStatus} />
-              )}
-
-              {/* Logs Icon */}
-              {authReady && user && (
-                <NavbarLogsButton theme={theme} pathname={pathname} />
-              )}
-
-              {/* Dev Config Widget */}
-              <DevConfig />
-
-              {/* Theme Switcher - DISABLED TEMPORARILY */}
-              {/* <button
-                onClick={toggleTheme}
-                className="focus:outline-none transition-colors duration-150 ml-1"
-                title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-                aria-label="Toggle theme"
-              >
-                {theme === 'dark' ? (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fde047" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-moon transition-all duration-150">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
-                  </svg>
-                ) : (
-                  <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="feather feather-sun transition-all duration-150">
-                    <circle cx="12" cy="12" r="5" />
-                    <line x1="12" y1="1" x2="12" y2="3" />
-                    <line x1="12" y1="21" x2="12" y2="23" />
-                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                    <line x1="1" y1="12" x2="3" y2="12" />
-                    <line x1="21" y1="12" x2="23" y2="12" />
-                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-                  </svg>
-                )}
-              </button> */}
-
-              {/* Mobile toggle */}
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 rounded-lg text-gray-400 hover:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-150"
-              >
-                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
           </div>
-
         </div>
       </nav>
 
       {/* Mobile menu */}
       {mobileMenuOpen && (
-        <div className="fixed inset-0 z-[60] overflow-y-auto bg-white/95 backdrop-blur-xl transition-all duration-200 dark:bg-[#0b0f19]/95 md:hidden">
-          <div className="flex items-center justify-between border-b border-gray-200/80 px-4 py-3 dark:border-gray-800/90">
-            <span className={`text-lg font-bold tracking-wide ${theme === 'dark' ? 'text-white' : 'text-gray-900'}`}>Menu</span>
+        <div className="fixed inset-0 z-[60] overflow-y-auto transition-all duration-200 md:hidden" style={{ background: 'rgba(15,23,42,0.98)' }}>
+          <div className="flex h-[3px] w-full" aria-hidden="true">
+            <div className="flex-1" style={{ background: PINE }} />
+            <div className="flex-1" style={{ background: TRAIL_GOLD }} />
+            <div className="flex-1" style={{ background: FLAG_RED }} />
+          </div>
+          <div className="flex items-center justify-between border-b px-4 py-3" style={{ borderColor: HAIRLINE }}>
+            <span className="text-lg font-serif font-black uppercase tracking-tight" style={{ color: INK }}>Menu</span>
             <button
               onClick={() => setMobileMenuOpen(false)}
-              className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all duration-150"
+              className="p-2 transition-all duration-150"
+              style={{ color: `${INK}99` }}
             >
               <X className="h-6 w-6" />
             </button>
           </div>
 
-          <div className="px-4 pt-4 pb-6 space-y-2 animate-fade-in">
+          <div className="px-4 pt-4 pb-6 space-y-1 animate-fade-in">
             {/* Profile */}
             {authReady && user && (
               <Link
                 href="/profile"
-                className="flex items-center space-x-3 px-3 py-2 border-b border-gray-200 mb-2"
+                className="flex items-center space-x-3 px-1 py-3 border-b border-dashed mb-2"
+                style={{ borderColor: `${INK}22` }}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 <ImageWithFallback src={avatarSrc} alt={user.username} size={36} className="rounded-full" />
                 <span
-                  className={`text-[15px] font-semibold ${theme === 'dark' ? 'text-white' : 'text-gray-900'} group-hover:text-blue-500 dark:group-hover:text-blue-400 truncate whitespace-nowrap max-w-[120px] block`}
+                  className="text-[15px] font-semibold truncate whitespace-nowrap max-w-[120px] block"
+                  style={{ color: INK }}
                   title={user.username}
                 >
                   {user.username}
@@ -449,48 +470,51 @@ export default function Navbar() {
               <>
                 <Link
                   href="/challenges"
-                  className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800 focus:ring-2 focus:ring-blue-700' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-400'}`}
+                  className="px-1 py-3 flex items-center gap-2 text-[15px] font-medium border-b border-dashed transition-all duration-150"
+                  style={{ color: INK, borderColor: `${INK}18` }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <Flag size={18} className="mr-1" /> Challenges
+                  <Flag size={18} /> Challenges
                 </Link>
                 {scoreboardOptionCount > 0 && (
                   scoreboardOptionCount === 1 ? (
                     <Link
                       href={showTeamScoreboard ? '/teams/scoreboard' : '/scoreboard'}
-                      className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800 focus:ring-2 focus:ring-blue-700' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-400'}`}
+                      className="px-1 py-3 flex items-center gap-2 text-[15px] font-medium border-b border-dashed transition-all duration-150"
+                      style={{ color: INK, borderColor: `${INK}18` }}
                       onClick={() => setMobileMenuOpen(false)}
                     >
-                      <Trophy size={18} className="mr-1" /> Scoreboard
+                      <Trophy size={18} /> Scoreboard
                     </Link>
                   ) : (
-                    <details className="rounded-lg">
-                      <summary className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 cursor-pointer ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}>
-                        <Trophy size={18} className="mr-1" /> Scoreboard
+                    <details className="border-b border-dashed" style={{ borderColor: `${INK}18` }}>
+                      <summary
+                        className="px-1 py-3 flex items-center gap-2 text-[15px] font-medium cursor-pointer"
+                        style={{ color: INK }}
+                      >
+                        <Trophy size={18} /> Scoreboard
                       </summary>
-                      <div className="mt-1 ml-6 flex flex-col gap-1">
+                      <div className="mb-2 ml-6 flex flex-col gap-1">
                         {showUserScoreboard && (
                           <Link
                             href="/scoreboard"
-                            className={`px-3 py-2 rounded-lg text-sm ${theme === 'dark' ? 'text-gray-300 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}
+                            className="px-1 py-2 text-sm flex items-center gap-2"
+                            style={{ color: `${INK}CC` }}
                             onClick={() => setMobileMenuOpen(false)}
                           >
-                            <span className="flex items-center">
-                              <User size={18} className="mr-1" />
-                              User Scoreboard
-                            </span>
+                            <User size={16} />
+                            User scoreboard
                           </Link>
                         )}
                         {showTeamScoreboard && (
                           <Link
                             href="/teams/scoreboard"
-                            className={`px-3 py-2 rounded-lg text-sm ${theme === 'dark' ? 'text-gray-300 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}
+                            className="px-1 py-2 text-sm flex items-center gap-2"
+                            style={{ color: `${INK}CC` }}
                             onClick={() => setMobileMenuOpen(false)}
                           >
-                            <span className="flex items-center">
-                              <Users size={18} className="mr-1" />
-                              Team Scoreboard
-                            </span>
+                            <Users size={16} />
+                            Team scoreboard
                           </Link>
                         )}
                       </div>
@@ -500,88 +524,93 @@ export default function Navbar() {
                 {APP.teams.enabled && (
                   <Link
                     href="/teams"
-                    className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800 focus:ring-2 focus:ring-blue-700' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-400'}`}
+                    className="px-1 py-3 flex items-center gap-2 text-[15px] font-medium border-b border-dashed transition-all duration-150"
+                    style={{ color: INK, borderColor: `${INK}18` }}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <Users size={18} className="mr-1" /> Teams
+                    <Users size={18} /> Teams
                   </Link>
                 )}
               </>
             )}
 
             {/* Info Menu - Mobile */}
-            <details className="rounded-lg">
-              <summary className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 cursor-pointer ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}>
-                <BookOpen size={18} className="mr-1" /> Info
+            <details className="border-b border-dashed" style={{ borderColor: `${INK}18` }}>
+              <summary className="px-1 py-3 flex items-center gap-2 text-[15px] font-medium cursor-pointer" style={{ color: INK }}>
+                <BookOpen size={18} /> Info
               </summary>
-              <div className="mt-1 ml-6 flex flex-col gap-1">
+              <div className="mb-2 ml-6 flex flex-col gap-1">
                 <Link
                   href="/info"
-                  className={`px-3 py-2 rounded-lg text-sm ${theme === 'dark' ? 'text-gray-300 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}
+                  className="px-1 py-2 text-sm flex items-center gap-2 text-slate-100"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span className="flex items-center">
-                    <Compass size={18} className="mr-1" /> Info
-                  </span>
+                  <Compass size={16} /> Info
                 </Link>
                 <Link
                   href="/rules"
-                  className={`px-3 py-2 rounded-lg text-sm ${theme === 'dark' ? 'text-gray-300 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}
+                  className="px-1 py-2 text-sm flex items-center gap-2 text-slate-100"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span className="flex items-center">
-                    <Gavel size={18} className="mr-1" /> Rules
-                  </span>
+                  <Gavel size={16} /> Rules
                 </Link>
                 <Link
                   href="/docs"
-                  className={`px-3 py-2 rounded-lg text-sm ${theme === 'dark' ? 'text-gray-300 hover:text-blue-400 hover:bg-gray-800' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50'}`}
+                  className="px-1 py-2 text-sm flex items-center gap-2 text-slate-100"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  <span className="flex items-center">
-                    <BookOpen size={18} className="mr-1" /> Docs
-                  </span>
+                  <BookOpen size={16} /> Docs
                 </Link>
               </div>
             </details>
 
             {authReady && user && (
-              <>
+              <div className="pt-3 space-y-2">
                 {adminStatus && (
                   <Link
                     href={globalAdminStatus ? '/admin/overview' : '/admin/challenges'}
-                    className={`px-3 py-2 rounded-lg flex items-center gap-1 text-[15px] font-medium transition-all duration-150 ${theme === 'dark' ? 'text-gray-200 hover:text-blue-400 hover:bg-gray-800 focus:ring-2 focus:ring-blue-700' : 'text-gray-700 hover:text-blue-600 hover:bg-blue-50 focus:ring-2 focus:ring-blue-400'}`}
+                    className="px-1 py-2 flex items-center gap-2 text-[15px] font-medium transition-all duration-150"
+                    style={{ color: INK }}
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <Shield size={18} className="mr-1" /> Admin
+                    <Shield size={18} /> Admin
                   </Link>
                 )}
                 <button
                   onClick={handleLogout}
-                  className="w-full text-left bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150"
+                  className={`${CTA_BUTTON} w-full justify-center pl-4 pr-6 py-2.5 text-[#F3EFE3]`}
+                  style={{
+                    background: FLAG_RED,
+                    clipPath: CTA_RIBBON,
+                  }}
                 >
-                  Logout
+                  Leave camp
                 </button>
-              </>
+              </div>
             )}
 
             {authReady && !user && (
-              <>
+              <div className="pt-3 space-y-2">
                 <Link
                   href="/login"
-                  className={`flex px-3 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150 ${theme === 'dark' ? 'bg-blue-500 hover:bg-blue-600 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white'}`}
+                  className={`${CTA_BUTTON} flex items-center justify-center pl-4 pr-6 py-2.5 text-[#F3EFE3]`}
+                  style={{
+                    background: PINE,
+                    clipPath: CTA_RIBBON,
+                  }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
                   Login
                 </Link>
                 <Link
                   href="/register"
-                  className={`flex px-3 py-2 rounded-lg text-[15px] font-medium shadow transition-all duration-150 ${theme === 'dark' ? 'bg-gray-800 hover:bg-gray-700 text-gray-200' : 'bg-gray-100 hover:bg-gray-200 text-gray-800'}`}
+                  className={`${CTA_BUTTON} flex items-center justify-center px-4 py-2.5 bg-[rgba(243,239,227,0.14)]`}
+                  style={{ borderColor: 'rgba(243,239,227,0.25)', color: 'white', borderWidth: '2px', clipPath: CTA_RIBBON }}
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Register
+                    
                 </Link>
-              </>
+              </div>
             )}
           </div>
         </div>

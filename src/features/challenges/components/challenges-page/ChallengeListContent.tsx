@@ -89,19 +89,21 @@ export default function ChallengeListContent({
 
   if (layoutMode === CHALLENGE_LAYOUT_MODES.COMPACT) {
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-max">
-        {sortedFilteredChallenges.map((challenge) => (
-          <div
-            key={challenge.id}
-            className="challenge-card-reveal relative w-full overflow-visible"
-          >
-            <ChallengeCard
-              challenge={challenge}
-              highlightTeamSolves={filterSettings.highlightTeamSolves}
-              onOpenChallenge={onOpenChallenge}
-            />
-          </div>
-        ))}
+      <div className="rounded-[24px] border border-slate-800/70 bg-slate-950/45 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max md:gap-5">
+          {sortedFilteredChallenges.map((challenge) => (
+            <div
+              key={challenge.id}
+              className="challenge-card-reveal relative w-full overflow-visible"
+            >
+              <ChallengeCard
+                challenge={challenge}
+                highlightTeamSolves={filterSettings.highlightTeamSolves}
+                onOpenChallenge={onOpenChallenge}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
@@ -110,44 +112,46 @@ export default function ChallengeListContent({
     const categoryOrderedChallenges = orderedKeys.flatMap((category) => grouped[category] ?? [])
 
     return (
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-max">
-        {categoryOrderedChallenges.map((challenge) => (
-          <div
-            key={challenge.id}
-            className="challenge-card-reveal relative w-full overflow-visible"
-          >
-            <ChallengeCard
-              challenge={challenge}
-              highlightTeamSolves={filterSettings.highlightTeamSolves}
-              onOpenChallenge={onOpenChallenge}
-            />
-          </div>
-        ))}
+      <div className="rounded-[24px] border border-slate-800/70 bg-slate-950/45 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max md:gap-5">
+          {categoryOrderedChallenges.map((challenge) => (
+            <div
+              key={challenge.id}
+              className="challenge-card-reveal relative w-full overflow-visible"
+            >
+              <ChallengeCard
+                challenge={challenge}
+                highlightTeamSolves={filterSettings.highlightTeamSolves}
+                onOpenChallenge={onOpenChallenge}
+              />
+            </div>
+          ))}
+        </div>
       </div>
     )
   }
 
   return (
-    <>
+    <div className="space-y-5">
       {orderedKeys.map((category) => {
         const categoryChallenges = grouped[category] ?? []
 
         if (categoryChallenges.length === 0) return null
 
         return (
-          <div
+          <section
             key={category}
-            className="mb-12 relative z-0"
+            className="rounded-[24px] border border-slate-800/70 bg-slate-950/45 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-5"
           >
-            <div className="flex items-center gap-3 mb-6 border-b border-gray-100 dark:border-gray-800 pb-3">
-              <div className="w-1.5 h-6 bg-blue-600 dark:bg-blue-500 rounded-full" />
-              <h2 className="text-lg md:text-xl font-black uppercase tracking-tight text-gray-900 dark:text-white">
+            <div className="mb-5 flex items-center gap-3 border-b border-slate-800/70 pb-3">
+              <div className="h-6 w-1.5 rounded-full bg-[#C98A2C]" />
+              <h2 className="text-lg font-semibold uppercase tracking-[0.2em] text-slate-200 sm:text-xl">
                 {eventId === 'all' && String(category).toLowerCase() === 'intro'
                   ? `Intro (${String(APP.eventMainLabel || 'Main')})`
                   : category}
               </h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 auto-rows-max">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 auto-rows-max md:gap-5">
               {categoryChallenges.map((challenge) => (
                 <div
                   key={challenge.id}
@@ -161,9 +165,9 @@ export default function ChallengeListContent({
                 </div>
               ))}
             </div>
-          </div>
+          </section>
         )
       })}
-    </>
+    </div>
   )
 }

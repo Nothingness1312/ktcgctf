@@ -23,7 +23,7 @@ export default function LoginPage() {
 
   return (
     <AuthPageShell>
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-5xl">
         <LoginForm />
       </div>
     </AuthPageShell>

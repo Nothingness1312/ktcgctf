@@ -19,12 +19,8 @@ type Props = {
   hideAllEventOption?: boolean
   hideMainEventOption?: boolean
   includeEndedEvents?: boolean
-  // When false, do not show timing/visual state (colors/icons) for events.
-  // Useful for admin views where timing badges are not desired.
   showEventState?: boolean
   eventNavigationMode?: 'scroll' | 'select'
-  // Controls which upcoming events appear in the event pill filter.
-  // Default: 30 days. Set to null to show all upcoming events (useful for admin).
   upcomingVisibilityWindowDays?: number | null
   settings?: ChallengeFilterSettings
   categories: string[]
@@ -72,11 +68,11 @@ export default function ChallengeFilterBar({
     <div
       data-tour="challenge-filter-bar"
       className={cn(
-        "relative z-10 w-full p-2",
-        variant === 'card' && "bg-white/50 dark:bg-gray-900/50 border border-blue-500/20 dark:border-blue-500/10 backdrop-blur-sm rounded-2xl shadow-sm shadow-blue-500/5"
+        'relative z-10 w-full overflow-hidden rounded-[24px] border border-slate-800/70 bg-[linear-gradient(135deg,rgba(15,23,42,0.98),rgba(8,15,26,0.96))] p-3 shadow-[0_16px_50px_rgba(2,6,23,0.28)]',
+        variant === 'flat' && 'border-slate-800/50 bg-slate-950/50'
       )}
     >
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         {showEventFilters && (
           <EventFilterPills
             events={events}

@@ -57,36 +57,36 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
       key={challenge.id}
       role={isMaintenance ? undefined : 'button'}
       tabIndex={isMaintenance ? undefined : 0}
-      className={`relative w-full h-full group ${isMaintenance ? 'cursor-not-allowed' : 'cursor-pointer hover:scale-105 hover:z-50'} transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/70 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950
-        ${isAnySolved ? 'opacity-55 hover:opacity-85' : 'opacity-100'}`}
+      className={`relative w-full h-full group ${isMaintenance ? 'cursor-not-allowed' : 'cursor-pointer hover:-translate-y-1 hover:z-50'} transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C98A2C]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950
+        ${isAnySolved ? 'opacity-70 hover:opacity-100' : 'opacity-100'}`}
       style={{ transformOrigin: 'center' }}
       onClick={isMaintenance ? undefined : handleOpen}
       onMouseDown={(event) => event.preventDefault()}
       onKeyDown={handleKeyDown}
     >
       {/* Hover Glow Overlay */}
-      <div className={`absolute inset-0 rounded-2xl transition-all duration-500 pointer-events-none
-        ${isSolved ? 'group-hover:bg-green-500/[0.08]' :
-          isTeamSolved ? 'group-hover:bg-purple-500/[0.08]' :
-            'group-hover:bg-blue-500/[0.04]'}`} />
+      <div className={`absolute inset-0 rounded-[24px] transition-all duration-500 pointer-events-none
+        ${isSolved ? 'group-hover:bg-emerald-500/[0.08]' :
+          isTeamSolved ? 'group-hover:bg-violet-500/[0.08]' :
+            'group-hover:bg-[#C98A2C]/[0.08]'}`} />
 
       {/* Top Accent Line — only for unsolved */}
       {!isAnySolved && !isMaintenance && (
-        <div className="absolute top-0 left-4 right-4 h-[2px] rounded-full bg-gradient-to-r from-transparent via-blue-500/80 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute top-0 left-4 right-4 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#C98A2C]/80 to-transparent z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
       )}
 
-      <div className={`relative h-full flex flex-col p-4 md:p-5 rounded-2xl border backdrop-blur-sm transition-all duration-400 z-0
+      <div className={`relative h-full flex flex-col overflow-hidden rounded-[24px] border p-4 md:p-5 backdrop-blur-xl transition-all duration-400 z-0
         ${isMaintenance
-          ? 'bg-amber-500/[0.02] border-amber-500/20 dark:border-amber-500/10 border-dashed shadow-none'
+          ? 'border-amber-500/20 bg-amber-500/[0.04] shadow-none'
           : isSolved
-            ? 'bg-gray-800/60 border-green-500/25 dark:border-green-500/20 shadow-none'
+            ? 'border-emerald-500/25 bg-slate-900/75 shadow-[0_10px_35px_rgba(16,185,129,0.08)]'
             : isTeamSolved
-              ? 'bg-gray-800/60 border-purple-500/25 dark:border-purple-500/20 shadow-none'
-              : 'bg-gray-800/85 border-gray-600/50 shadow-sm shadow-black/30 group-hover:shadow-xl group-hover:shadow-black/40'}`}
+              ? 'border-violet-500/25 bg-slate-900/75 shadow-[0_10px_35px_rgba(139,92,246,0.08)]'
+              : 'border-slate-800/80 bg-[linear-gradient(145deg,rgba(15,23,42,0.96),rgba(10,16,24,0.92))] shadow-[0_10px_35px_rgba(2,6,23,0.28)] group-hover:shadow-[0_16px_45px_rgba(2,6,23,0.35)]'}`}
       >
 
         {/* Subtle Background Category Icon */}
-        <div className={`absolute right-0 bottom-0 pointer-events-none z-0 overflow-hidden rounded-br-2xl transition-transform duration-500 ${categoryIconColor}
+        <div className={`absolute right-0 bottom-0 pointer-events-none z-0 overflow-hidden rounded-br-[24px] transition-transform duration-500 ${categoryIconColor}
           ${isAnySolved ? 'opacity-[0.04]' : 'opacity-[0.10] group-hover:opacity-[0.16] group-hover:scale-105 transition-all'}`}>
           <CategoryIcon size={110} strokeWidth={1.2} />
         </div>
@@ -116,7 +116,7 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
           )}
 
           {/* Header Area */}
-          <div className="flex items-center justify-between gap-2 mb-3">
+          <div className="mb-3 flex items-center justify-between gap-2">
 
             {/* LEFT: Category Badge + Feature Badge */}
             <div className="min-w-0 flex flex-1 items-center gap-1.5 overflow-hidden pr-1">
@@ -128,7 +128,7 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
                   <div className="flex items-center gap-1 min-w-0">
                     <div
                       title={parent}
-                      className={`min-w-0 truncate whitespace-nowrap text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-md transition-opacity duration-400
+                      className={`min-w-0 truncate whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-opacity duration-400
                       ${isAnySolved
                         ? `${categoryBadgeColor} opacity-60`
                         : categoryBadgeColor}`}
@@ -136,7 +136,7 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
                       {parent}
                     </div>
                     {sub && (
-                      <span className="text-[10px] font-bold text-gray-400 dark:text-gray-500 truncate uppercase tracking-wide min-w-0">
+                      <span className="min-w-0 truncate text-[10px] font-bold uppercase tracking-[0.2em] text-slate-500">
                         / {sub}
                       </span>
                     )}
@@ -146,7 +146,7 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
 
               {/* Feature Badge (T / S / TS) */}
               {featureBadge && (
-                <span className="shrink-0 text-[10px] font-bold bg-gray-700/60 text-gray-400 px-1.5 rounded uppercase tracking-tight">
+                <span className="shrink-0 rounded-full bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.2em] text-slate-300">
                   {featureBadge}
                 </span>
               )}
@@ -154,40 +154,40 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
 
             {/* RIGHT: Points */}
             {/* mr-8 to avoid overlap with flag badge */}
-            <div className={`shrink-0 text-base font-black tracking-tight leading-none transition-colors duration-400 ${isSolved ? 'mr-8' : isTeamSolved ? 'mr-8' : ''}
+            <div className={`shrink-0 text-base font-black leading-none tracking-tight transition-colors duration-400 ${isSolved ? 'mr-8' : isTeamSolved ? 'mr-8' : ''}
                 ${isSolved
-                ? 'text-green-400'
+                ? 'text-emerald-400'
                 : isTeamSolved
-                  ? 'text-purple-400'
-                  : 'text-white'}`}>
+                  ? 'text-violet-400'
+                  : 'text-[#F2C97D]'}`}>
               {challenge.points} <span className="text-[10px] font-bold opacity-60">pts</span>
             </div>
           </div>
 
           {/* Title */}
           <div className="mb-4 flex-1">
-            <h3 className={`text-sm font-bold leading-5 line-clamp-1 md:text-base md:leading-6 transition-colors duration-400
+            <h3 className={`line-clamp-1 text-sm font-semibold leading-5 transition-colors duration-400 md:text-base md:leading-6
               ${isSolved
-                ? 'text-gray-400 group-hover:text-green-300'
+                ? 'text-slate-400 group-hover:text-emerald-300'
                 : isTeamSolved
-                  ? 'text-gray-400 group-hover:text-purple-300'
-                  : 'text-white group-hover:text-blue-300'}`}>
+                  ? 'text-slate-400 group-hover:text-violet-300'
+                  : 'text-white group-hover:text-[#F2C97D]'}`}>
               {challenge.title}
             </h3>
           </div>
         </div>
 
         {/* Footer Area */}
-        <div className={`flex items-center justify-between pt-3 border-t z-10 relative transition-colors duration-400 ${categoryBorderColor}`}>
+        <div className={`relative z-10 flex items-center justify-between border-t border-slate-800/70 pt-3 transition-colors duration-400 ${categoryBorderColor}`}>
           <div className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider">
             {isMaintenance ? (
-              <span className="text-amber-500 flex items-center gap-1.5 font-black">
+              <span className="flex items-center gap-1.5 font-black text-amber-500">
                 <AlertTriangle size={12} />
                 Maintenance
               </span>
             ) : (
               <div className="flex items-center">
-                <span className={`text-[11px] font-bold tracking-wide ${diffTextColor}`}>
+                <span className={`text-[11px] font-semibold tracking-[0.2em] ${diffTextColor}`}>
                   {normalizedDiff}
                 </span>
               </div>
@@ -197,23 +197,23 @@ const ChallengeCard: React.FC<ChallengeCardProps> = ({ challenge, highlightTeamS
           {!isMaintenance && (
             <div className="flex items-center gap-3">
               {noFirstBlood ? (
-                <span className="text-orange-400 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
+                <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-orange-400">
                   <Flame size={11} className="fill-current" />
                   First Blood
                 </span>
               ) : isRecentlyCreated ? (
                 <div className="flex items-center gap-2">
-                  <span className="text-blue-400 flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.2em] text-[#C98A2C]">
                     <Sparkles size={11} />
                     New
                   </span>
-                  <div className="w-[1px] h-3 bg-gray-700" />
-                  <div className="text-[10px] font-mono text-gray-500">
+                  <div className="h-3 w-[1px] bg-slate-700" />
+                  <div className="text-[10px] font-mono text-slate-500">
                     {challenge.total_solves ?? 0} solves
                   </div>
                 </div>
               ) : (
-                <div className="text-[10px] font-mono text-gray-500">
+                <div className="text-[10px] font-mono text-slate-500">
                   {challenge.total_solves ?? 0} {challenge.total_solves === 1 ? 'solve' : 'solves'}
                 </div>
               )}
