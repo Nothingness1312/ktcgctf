@@ -24,7 +24,7 @@
   const ph = $derived(phase())
   const clock = $derived(
     ph === 'before' ? ['Dimulai dalam', countdown(Date.parse(app.config.starts_at) - app.now)]
-    : ph === 'ended' ? ['Status', 'Kompetisi berakhir'] : ph === 'paused' ? ['Status', 'Sedang dijeda']
+    : ph === 'ended' ? ['Status', 'Sudah ditutup'] : ph === 'paused' ? ['Status', 'Sedang dijeda']
     : app.config?.ends_at ? ['Sisa waktu', countdown(Date.parse(app.config.ends_at) - app.now)] : null)
   const parts = $derived(app.path.split('/').filter(Boolean))
   const page = $derived(parts[0] ?? '')

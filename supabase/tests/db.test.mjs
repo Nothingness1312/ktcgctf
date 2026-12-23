@@ -169,6 +169,12 @@ await test('ganti password wajib password lama; role bisa diubah langsung', asyn
   ok(await root.from('profiles').update({ role: 'admin' }).eq('id', v.uid)); await rpc(v, 'admin_stats'); ok(await root.from('profiles').update({ role: 'player' }).eq('id', v.uid)); await fails(v.rpc('admin_stats'), /admin/)
   await fails(root.from('profiles').update({ role: 'dewa' }).eq('id', v.uid))
 })
+await test('aktivitas terbaru: butuh login, ikut freeze dan scoreboard tersembunyi, tanpa soal tersembunyi', async () => {
+  await wipe(); const id = await save({ title: 'Umpan' }); await submit(a, id); await submit(b, id)
+  const r = await rpc(b, 'recent_solves'); assert.deepEqual(r.map((x) => [x.name, x.blood]), [[`budi_${run}`, false], [`ana_${run}`, true]]); await fails(anon.rpc('recent_solves'))
+  await settings({ freeze_at: ago(60) }); assert.deepEqual(await rpc(b, 'recent_solves'), []); await settings({ freeze_at: null, scoreboard: 'hidden' }); await fails(b.rpc('recent_solves'), /disembunyikan/); await settings(base)
+  ok(await admin.from('challenges').update({ state: 'hidden' }).eq('id', id)); assert.deepEqual(await rpc(b, 'recent_solves'), []); await wipe()
+})
 await test('mode tim: buat, gabung, penuh, skor bersama, terkunci', async () => {
   await rpc(admin, 'admin_reset_progress'); ok(await admin.from('settings').update({ team_mode: true }).eq('id', 1))
   await fails(a.rpc('submit_flag', { p_challenge: stat, p_flag: 'flag{x}' }), /tim/)

@@ -4,6 +4,7 @@
   import { toLocal, fromLocal } from './time.js'
   const { now, frozen, accounts, challenges, ...cfg } = $state.snapshot(app.config)
   let s = $state({ ...cfg, starts_at: toLocal(cfg.starts_at), ends_at: toLocal(cfg.ends_at), freeze_at: toLocal(cfg.freeze_at) })
+  const timed = Boolean(cfg.starts_at || cfg.ends_at || cfg.freeze_at)
   let busy = $state(false), word = $state('')
   async function save(e) {
     e.preventDefault()
@@ -21,12 +22,13 @@
 <h1>Pengaturan</h1>
 <form class="stack" onsubmit={save}>
   <section class="panel stack"><h2>Identitas</h2>
-    <div class="grid2"><label class="field">Nama kompetisi <input bind:value={s.name} required maxlength="60" /></label><label class="field">Slogan <input bind:value={s.tagline} maxlength="200" /></label><label class="field">Contoh format flag <input class="mono" bind:value={s.flag_format} /></label></div>
+    <div class="grid2"><label class="field">Nama situs <input bind:value={s.name} required maxlength="60" /></label><label class="field">Slogan <input bind:value={s.tagline} maxlength="200" /></label><label class="field">Contoh format flag <input class="mono" bind:value={s.flag_format} /></label></div>
     <label class="field">Isi beranda (Markdown) <textarea bind:value={s.home_md}></textarea></label><label class="field">Aturan (Markdown) <textarea bind:value={s.rules_md}></textarea></label></section>
-  <section class="panel stack"><h2>Waktu</h2><p class="help">Memakai zona waktu perangkatmu ({Intl.DateTimeFormat().resolvedOptions().timeZone}). Kosongkan bila tidak dipakai.</p>
+  <section class="panel stack"><h2>Akses soal</h2>
+    <label class="check"><input type="checkbox" bind:checked={s.paused} /> Jeda sementara (flag dan hint tidak bisa dipakai)</label>
+    <details open={timed}><summary>Batasi waktu (opsional)</summary><div class="stack" style="margin-top: 1rem"><p class="help">Biarkan kosong supaya soal terbuka terus. Memakai zona waktu perangkatmu ({Intl.DateTimeFormat().resolvedOptions().timeZone}).</p>
     <div class="grid2"><label class="field">Mulai <input type="datetime-local" bind:value={s.starts_at} /></label><label class="field">Selesai <input type="datetime-local" bind:value={s.ends_at} /></label>
-      <label class="field">Bekukan scoreboard <input type="datetime-local" bind:value={s.freeze_at} /><small>Kosongkan setelah acara untuk membuka hasil akhir.</small></label></div>
-    <label class="check"><input type="checkbox" bind:checked={s.paused} /> Jeda kompetisi (flag dan hint tidak bisa dipakai)</label></section>
+      <label class="field">Bekukan scoreboard <input type="datetime-local" bind:value={s.freeze_at} /><small>Skor setelah waktu ini hanya terlihat oleh admin.</small></label></div></div></details></section>
   <section class="panel stack"><h2>Peserta</h2>
     <label class="check"><input type="checkbox" bind:checked={s.registration_open} /> Pendaftaran dibuka</label>
     <label class="check"><input type="checkbox" bind:checked={s.team_mode} /> Mode tim</label>
@@ -37,3 +39,5 @@
 </form>
 <form class="panel stack" onsubmit={reset}><h2>Reset progres</h2><p>Menghapus semua submission, solve, pembelian hint, dan poin manual. Akun, tim, dan soal tetap ada. Berguna setelah uji coba. Tidak bisa dibatalkan.</p>
   <div class="row"><input bind:value={word} placeholder="Ketik RESET" aria-label="Ketik RESET untuk konfirmasi" style="width: 12rem" /><button class="btn danger" disabled={word !== 'RESET'}>Reset progres</button></div></form>
+
+<style>summary { cursor: pointer; font-weight: 700; }</style>

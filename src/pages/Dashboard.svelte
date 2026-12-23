@@ -1,7 +1,7 @@
 <script>
   import HowTo from '../ui/HowTo.svelte'
   import Skeleton from '../ui/Skeleton.svelte'
-  import { app, isAdmin, phase } from '../lib/state.svelte.js'
+  import { accountHref, app, isAdmin, phase } from '../lib/state.svelte.js'
   import { rpc } from '../lib/supabase.js'
   import { DIFF, countdown, md, num, when } from '../lib/format.js'
   import { level } from '../lib/brand.js'
@@ -10,12 +10,15 @@
   import CategoryProgress from '../ui/CategoryProgress.svelte'
   import News from '../ui/News.svelte'
 
-  let list = $state(null), acc = $state(null), friends = $state(null), error = $state('')
+  let list = $state(null), acc = $state(null), feed = $state([]), friends = $state(null), error = $state('')
   const me = $derived(app.me)
   rpc('list_challenges').then((d) => (list = d)).catch((e) => { list = []; error = e.message })
   if (app.me.account_id && !isAdmin()) rpc('get_account', { p_id: app.me.account_id }).then((d) => (acc = d)).catch(() => {})
 
   rpc('list_friends').then((d) => (friends = d.filter((f) => f.status === 'friends').slice(0, 5))).catch(() => {})
+
+  // Diam saja bila scoreboard disembunyikan panitia.
+  rpc('recent_solves').then((d) => (feed = d)).catch(() => {})
 
   const done = $derived((list ?? []).filter((c) => c.solved).length)
   const lv = $derived(level(done, list?.length ?? 0))
@@ -36,7 +39,7 @@
     <a class="btn primary big" href={isAdmin() ? '/admin' : '/challenges'}>{isAdmin() ? 'Buka admin panel' : 'Kerjakan challenge'}</a>
   </section>
 
-  {#if app.config.team_mode && !me.team && !isAdmin()}<p class="note warn">Kompetisi ini memakai tim. <a href="/profile">Buat atau gabung tim</a> supaya bisa submit flag.</p>{/if}
+  {#if app.config.team_mode && !me.team && !isAdmin()}<p class="note warn">Di sini mainnya bertim. <a href="/profile">Buat atau gabung tim</a> supaya bisa submit flag.</p>{/if}
   {#if phase() === 'before'}<p class="note warn">Challenge dibuka dalam {countdown(Date.parse(app.config.starts_at) - app.now)}.</p>{/if}
   {#if error}<p class="note bad">{error}</p>{/if}
 
@@ -55,6 +58,8 @@
         <div>{#each next as c (c.id)}<a class="it" href="/challenges?id={c.id}"><CatIcon name={c.category} size={38} /><span class="g"><b class="t">{c.title}</b><small>{c.category}, <span class="d-{c.difficulty}">{DIFF[c.difficulty].toLowerCase()}</span></small></span><b class="p">{num(c.value)}</b></a>{/each}</div></section>{/if}
       {#if recent.length}<section class="panel stack"><h2>Solve terbaru</h2>
         <div>{#each recent as e}<div class="it"><CatIcon name={e.category} size={38} /><span class="g"><b>{e.title}</b><small>{when(e.at)}</small></span><b class="p good">+{e.points}</b></div>{/each}</div></section>{/if}
+      {#if feed.length}<section class="panel stack"><h2>Aktivitas terbaru</h2>
+        <div>{#each feed as f}<div class="it"><Avatar name={f.name} url={f.avatar} size={38} /><span class="g"><span class="ln"><a href={accountHref(f)}>{f.name}</a> menyelesaikan <strong>{f.title}</strong></span><small>{f.category}, {when(f.at)}</small></span>{#if f.blood}<span class="tag bad">First blood</span>{/if}</div>{/each}</div></section>{/if}
       {#if !next.length && !recent.length && list}<section class="panel empty">Challenge akan muncul di sini begitu dibuka.</section>{/if}
     </div>
     <div class="stack" style="gap: 1.4rem">
@@ -71,6 +76,7 @@
 
 <style>
   .hi { display: flex; flex-wrap: wrap; align-items: center; gap: 1.6rem; padding: 1.8rem; box-shadow: 8px 8px 0 var(--ink); margin-bottom: .6rem; } .who { flex: 1 1 16rem; min-width: 0; display: grid; gap: .4rem; } .who .bar { max-width: 28rem; } .lv { background: var(--lime); color: var(--ink); padding: .05rem .45rem; }
+  .ln { display: block; font-size: 1.05rem; overflow-wrap: anywhere; } .ln a { font-weight: 700; } .ln strong { font-weight: 700; }
   .cols { display: grid; gap: 1.4rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; }
   .it { display: flex; align-items: center; gap: 1rem; padding: .75rem .6rem; margin: 0 -.6rem; color: var(--ink); text-decoration: none; } .it + .it { border-top: 1px solid var(--hair); } a.it:hover { background: var(--sunk); color: var(--ink); } .g { flex: 1; min-width: 0; line-height: 1.35; } .g b { display: block; font-weight: 700; font-size: 1.08rem; } .t { color: var(--link); text-decoration: underline 2px; text-underline-offset: 3px; } small { color: var(--muted); font-size: .9rem; } .p { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; }
   @media (max-width: 1000px) { .cols { grid-template-columns: minmax(0, 1fr); } }

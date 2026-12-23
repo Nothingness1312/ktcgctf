@@ -16,7 +16,7 @@
 <section class="hero"><div class="wrap">
   <div class="copy">
     <h1>Web ini bocor. Buktikan.</h1>
-    <p>{tagline(c)} Main seperti bug bounty: celahnya nyata, laporkan temuanmu di Discord, dan flag diberikan kalau laporanmu valid.</p>
+    <p>{tagline(c)} Main seperti bug bounty: celahnya nyata, laporkan temuanmu di Discord, dan flag diberikan kalau laporanmu valid.{#if !c.starts_at && !c.ends_at} Selalu buka, tanpa batas waktu.{/if}</p>
     {#if phase() === 'before'}<p>Dimulai dalam <b class="count">{countdown(Date.parse(c.starts_at) - app.now)}</b></p>{/if}
     <div class="row">{#if app.me}<a class="btn primary big" href="/challenges">Kerjakan soal</a><a class="btn big" href="/dashboard">Dashboard</a>{:else}{#if c.registration_open}<a class="btn primary big" href="/register">Daftar</a>{/if}<a class="btn big" href="/login">Masuk</a>{/if}</div>
   </div>
