@@ -2,6 +2,7 @@
 //   npx supabase start && npm run test:db
 import { createClient } from '@supabase/supabase-js'
 import { execSync } from 'node:child_process'
+import { createServer } from 'node:http'
 import assert from 'node:assert/strict'
 
 const env = Object.fromEntries(execSync('npx supabase status -o env', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })
@@ -168,6 +169,29 @@ await test('ganti password wajib password lama; role bisa diubah langsung', asyn
   ok(await v.auth.updateUser({ password: 'barubaru123', current_password: 'rahasia123' }))
   ok(await root.from('profiles').update({ role: 'admin' }).eq('id', v.uid)); await rpc(v, 'admin_stats'); ok(await root.from('profiles').update({ role: 'player' }).eq('id', v.uid)); await fails(v.rpc('admin_stats'), /admin/)
   await fails(root.from('profiles').update({ role: 'dewa' }).eq('id', v.uid))
+})
+await test('webhook: soal baru & perubahan dikabarkan, soal tersembunyi/terjadwal dan flag tidak bocor', async () => {
+  const sql = (s) => execSync('docker exec -i supabase_db_sitectf psql -U postgres -qtA -v ON_ERROR_STOP=1', { input: s, encoding: 'utf8' }).trim()
+  const good = 'https://discord.com/api/webhooks/1/abc', site = 'https://ctf.test'
+  await fails(a.rpc('admin_set_webhook', { p_url: good, p_site: site }), /admin/); await fails(a.rpc('admin_webhook_active'), /admin/); await fails(a.rpc('admin_test_webhook'), /admin/); await fails(a.rpc('admin_webhook_result', { p_id: 1 }), /admin/); await fails(anon.rpc('admin_webhook_active'))
+  for (const u of ['http://169.254.169.254/x', 'https://discord.com.evil.test/api/webhooks/1/a', good + '?x=1']) await fails(admin.rpc('admin_set_webhook', { p_url: u, p_site: site }), /tidak valid/)
+  await rpc(admin, 'admin_set_webhook', { p_url: good, p_site: site }); assert.equal(await rpc(admin, 'admin_webhook_active'), true)
+  const got = [], srv = createServer((q, r) => { let d = ''; q.on('data', (x) => (d += x)); q.on('end', () => { got.push(d); r.writeHead(204).end() }) }); await new Promise((r) => srv.listen(0, '0.0.0.0', r))
+  const gw = execSync("docker inspect supabase_db_sitectf -f '{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}'", { encoding: 'utf8' }).trim()
+  const wait = async (n) => { for (let i = 0; i < 40 && got.length < n; i++) await new Promise((r) => setTimeout(r, 200)); assert.equal(got.length, n); return JSON.parse(got[n - 1]).embeds[0] }
+  try {
+    sql(`update private.webhook set url = 'http://${gw}:${srv.address().port}/'`)
+    const o = { title: 'Kabar', state: 'hidden', description: 'isi-rahasia', flags: [{ value: 'flag{bocor}' }], hints: [{ content: 'hint-bocor', cost: 1 }] }, id = await save(o)
+    await save({ title: 'Nanti', release_at: new Date(Date.now() + 3600e3).toISOString() })
+    ok(await admin.from('challenges').update({ state: 'visible' }).eq('id', id)); let e = await wait(1); assert.equal(e.author.name, 'Challenge baru'); assert.equal(e.url, `${site}/challenges?id=${id}`)
+    const same = { ...o, id, state: 'visible' }; await save(same); await save({ ...same, flags: [{ value: 'flag{bocor2}' }] })
+    await save({ ...same, description: 'isi-rahasia-2', initial: 200 }); e = await wait(2); assert.equal(e.author.name, 'Challenge diperbarui'); assert.equal(e.description, 'Yang berubah: deskripsi, nilai')
+    await save({ ...same, state: 'hidden' }); await save(same); assert.equal((await wait(3)).author.name, 'Challenge dibuka lagi')
+    const t = await rpc(admin, 'admin_test_webhook'); await wait(4); let code = null; for (let i = 0; i < 20 && code === null; i++) { await new Promise((r) => setTimeout(r, 200)); code = await rpc(admin, 'admin_webhook_result', { p_id: t }) } assert.equal(code, 204)
+    await new Promise((r) => setTimeout(r, 1500)); assert.equal(got.length, 4); assert.ok(!/bocor|isi-rahasia|Nanti/.test(got.join()))
+    sql("update private.webhook set url = 'bukan-url'"); await save({ title: 'TetapTersimpan' })
+  } finally { srv.close(); await rpc(admin, 'admin_set_webhook', { p_url: '', p_site: '' }) }
+  assert.equal(await rpc(admin, 'admin_webhook_active'), false); await fails(admin.rpc('admin_test_webhook'), /belum diisi/)
 })
 await test('flag palsu: pengirim otomatis masuk Wall of Shame, flag asli tetap jalan, nilainya tidak bocor', async () => {
   await wipe(); const id = await save({ title: 'Palsu', flags: [{ value: 'flag{asli}' }, { kind: 'decoy', value: 'flag{Palsu.*}' }] }), only = await save({ title: 'CumaPalsu', flags: [{ kind: 'decoy', value: 'flag{p2}' }] })

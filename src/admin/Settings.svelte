@@ -1,5 +1,5 @@
 <script>
-  import { app, attempt, loadConfig } from '../lib/state.svelte.js'
+  import { app, ask, attempt, loadConfig, toast } from '../lib/state.svelte.js'
   import { q, rpc, sb } from '../lib/supabase.js'
   import { toLocal, fromLocal } from './time.js'
   const { now, frozen, accounts, challenges, ...cfg } = $state.snapshot(app.config)
@@ -17,6 +17,24 @@
     busy = false
   }
   const reset = (e) => { e.preventDefault(); attempt(async () => { await rpc('admin_reset_progress'); word = '' }, 'Progres direset.') }
+
+  // null = belum diketahui, 'missing' = SQL-nya belum dijalankan.
+  let hook = $state(null), hookUrl = $state(''), sending = $state(false)
+  rpc('admin_webhook_active').then((v) => (hook = v), () => (hook = 'missing'))
+  const saveHook = (e) => { e.preventDefault(); attempt(async () => { await rpc('admin_set_webhook', { p_url: hookUrl, p_site: location.origin }); hook = true; hookUrl = '' }, 'Webhook tersimpan.') }
+  const dropHook = async () => (await ask('Putuskan webhook? Discord tidak akan dikabari lagi.', 'Putuskan')) && attempt(async () => { await rpc('admin_set_webhook', { p_url: '', p_site: '' }); hook = false }, 'Webhook diputus.')
+  async function testHook() {
+    sending = true
+    await attempt(async () => {
+      const id = await rpc('admin_test_webhook')
+      let code = null
+      for (let i = 0; i < 8 && code === null; i++) { await new Promise((r) => setTimeout(r, 1000)); code = await rpc('admin_webhook_result', { p_id: id }) }
+      if (code === null) throw new Error('Belum ada jawaban dari Discord. Cek channel-nya.')
+      if (code < 200 || code > 299) throw new Error(code ? `Discord menolak pesan (kode ${code}). Cek apakah webhook masih ada.` : 'Tidak bisa terhubung ke Discord.')
+      toast('Pesan tes terkirim.', 'good')
+    })
+    sending = false
+  }
 </script>
 
 <h1>Pengaturan</h1>
@@ -37,6 +55,12 @@
       <label class="field">Batas flag salah per menit <input type="number" min="1" max="1000" bind:value={s.wrong_per_minute} required /></label></div></section>
   <div><button class="btn primary" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan pengaturan'}</button></div>
 </form>
+<form class="panel stack" onsubmit={saveHook}><h2>Kabar ke Discord</h2>
+  {#if hook === 'missing'}<p class="note warn">Jalankan <code>20261225100000_discord_webhook.sql</code> di Supabase dulu.</p>
+  {:else}<p>Soal yang baru tampil atau diubah dikabarkan ke channel Discord. Flag, hint, dan soal tersembunyi tidak pernah dikirim.</p>
+    {#if hook}<p class="note good">Webhook tersambung.</p>{/if}
+    <label class="field">URL webhook <input class="mono" type="password" autocomplete="off" bind:value={hookUrl} required placeholder="https://discord.com/api/webhooks/…" /><small>Rahasia. Setelah disimpan tidak ditampilkan lagi.</small></label>
+    <div class="row"><button class="btn primary">{hook ? 'Ganti webhook' : 'Simpan webhook'}</button>{#if hook}<button type="button" class="btn" disabled={sending} onclick={testHook}>{sending ? 'Mengirim…' : 'Tes kirim'}</button><button type="button" class="btn danger" onclick={dropHook}>Putuskan</button>{/if}</div>{/if}</form>
 <form class="panel stack" onsubmit={reset}><h2>Reset progres</h2><p>Menghapus semua submission, solve, pembelian hint, dan poin manual. Akun, tim, dan soal tetap ada. Berguna setelah uji coba. Tidak bisa dibatalkan.</p>
   <div class="row"><input bind:value={word} placeholder="Ketik RESET" aria-label="Ketik RESET untuk konfirmasi" style="width: 12rem" /><button class="btn danger" disabled={word !== 'RESET'}>Reset progres</button></div></form>
 
