@@ -183,7 +183,7 @@ await test('webhook: soal baru & perubahan dikabarkan, soal tersembunyi/terjadwa
     sql(`update private.webhook set url = 'http://${gw}:${srv.address().port}/'`)
     const o = { title: 'Kabar', state: 'hidden', description: 'isi-rahasia', flags: [{ value: 'flag{bocor}' }], hints: [{ content: 'hint-bocor', cost: 1 }] }, id = await save(o)
     await save({ title: 'Nanti', release_at: new Date(Date.now() + 3600e3).toISOString() })
-    ok(await admin.from('challenges').update({ state: 'visible' }).eq('id', id)); let e = await wait(1); assert.equal(e.author.name, 'Challenge baru'); assert.equal(e.url, `${site}/challenges?id=${id}`)
+    ok(await admin.from('challenges').update({ state: 'visible' }).eq('id', id)); let e = await wait(1); assert.equal(e.author.name, 'Challenge baru'); assert.match(e.description, /palsu.*Flag asli hanya dari admin/); assert.equal(e.url, `${site}/challenges?id=${id}`)
     const same = { ...o, id, state: 'visible' }; await save(same); await save({ ...same, flags: [{ value: 'flag{bocor2}' }] })
     await save({ ...same, description: 'isi-rahasia-2', initial: 200 }); e = await wait(2); assert.equal(e.author.name, 'Challenge diperbarui'); assert.equal(e.description, 'Yang berubah: deskripsi, nilai')
     await save({ ...same, state: 'hidden' }); await save(same); assert.equal((await wait(3)).author.name, 'Challenge dibuka lagi')
