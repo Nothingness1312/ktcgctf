@@ -2,7 +2,7 @@
   import Skeleton from '../ui/Skeleton.svelte'
   import { app, isAdmin, accountHref } from '../lib/state.svelte.js'
   import { rpc } from '../lib/supabase.js'
-  import { num, when, download } from '../lib/format.js'
+  import { num, when } from '../lib/format.js'
   import ScoreChart from '../ui/ScoreChart.svelte'
 
   import Avatar from '../ui/Avatar.svelte'
@@ -16,15 +16,10 @@
     const t = setInterval(() => document.hidden || load(), 30_000)
     return () => clearInterval(t)
   })
-  function csv() {
-    // Awalan ' mencegah nama seperti "=cmd()" dijalankan sebagai formula di Excel.
-    const cell = (x) => `"${String(x ?? '').replace(/^[=+\-@]/, "'$&").replaceAll('"', '""')}"`
-    download('papan-skor.csv', [['rank', 'name', 'score', 'solves', 'last_solve'], ...data.rows.map((r) => [r.rank, r.name, r.score, r.solves, r.last_solve])].map((r) => r.map(cell).join(',')).join('\n'), 'text/csv')
-  }
 </script>
 
 <div class="stack" style="gap: 1.5rem">
-  <div class="row between"><h1>Scoreboard</h1><a class="btn" href="/shame">Wall of Shame</a>{#if isAdmin() && data}<button class="btn small" onclick={csv}>Ekspor CSV</button>{/if}</div>
+  <div class="row between"><h1>Scoreboard</h1><a class="btn shame" href="/shame">Wall of Shame</a></div>
   {#if error}<p class="note bad">{error}</p>{/if}
   {#if app.config.frozen}<p class="note warn">{isAdmin() ? 'Papan skor dibekukan untuk peserta. Kamu melihat data langsung.' : `Papan skor dibekukan sejak ${when(app.config.freeze_at)}. Hasil akhir diumumkan panitia.`}</p>{/if}
   {#if data?.rows.length}
@@ -43,6 +38,8 @@
 </div>
 
 <style>
+  /* Di layar lebar sudah ada di menu atas. */
+  @media (min-width: 1280px) { .shame { display: none; } }
   .podium { display: grid; grid-template-columns: 1.5fr 1.15fr 1fr; border: var(--b); box-shadow: 8px 8px 0 var(--ink); }
   .w { display: flex; align-items: end; gap: 1rem; padding: 1.1rem 1.2rem; color: var(--ink); text-decoration: none; min-width: 0; min-height: 10rem; } .w + .w { border-left: var(--b); } .p1, .p1:hover { background: var(--lime); color: var(--ink); } .p2, .p2:hover { background: #62e6ff; color: var(--ink); } .p3, .p3:hover { background: #ff9de6; color: var(--ink); } .w:hover .nm { text-decoration: underline 3px; }
   .no { font-size: 8rem; font-weight: 800; line-height: .72; letter-spacing: -.06em; } .p2 .no { font-size: 6rem; } .p3 .no { font-size: 4.6rem; } .g { min-width: 0; font-weight: 600; line-height: 1.25; } .nm { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

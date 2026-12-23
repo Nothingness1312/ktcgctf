@@ -17,10 +17,16 @@
   const brand = async (u) => (await ask(`Cap ${u.username} sebagai AI slopper? Namanya langsung tampil di Wall of Shame.`)) && attempt(async () => { await rpc('admin_mark_slop', { p_user: u.id }); await loadSlop() }, 'Masuk Wall of Shame.')
   const pardon = (u) => attempt(async () => { await q(sb.from('slop').delete().eq('user_id', u.id)); await loadSlop() }, 'Tanda AI slopper dihapus.')
   const set = async (u, v, warn) => (!warn || (await ask(warn))) && attempt(async () => { await q(sb.from('profiles').update(v).eq('id', u.id)); await load() }, 'Tersimpan.')
+  // Password sementara hanya ada di layar ini; tidak disimpan di mana pun.
+  let fresh = $state(null), copied = $state(false)
+  const resetPass = async (u) => (await ask(`Reset password ${u.username}? Password lamanya langsung tidak berlaku dan dia keluar dari semua perangkat.`)) && attempt(async () => { copied = false; fresh = { username: u.username, pass: await rpc('admin_reset_password', { p_user: u.id }) }; scrollTo({ top: 0 }) })
+  const copyPass = () => attempt(async () => { await navigator.clipboard.writeText(fresh.pass); copied = true })
   const del = async (u) => (await ask(`Hapus akun ${u.username} secara permanen?${app.config.team_mode ? '' : ' Semua solve-nya ikut hilang.'}`)) && attempt(async () => { await rpc('admin_delete_user', { p_user: u.id }); await load() }, 'Akun dihapus.')
 </script>
 
 <h1>Peserta</h1>
+{#if fresh}<div class="note good stack" role="status"><p>Password sementara untuk <b>{fresh.username}</b>. Kirim di tiketnya, lalu minta dia menggantinya di halaman Akun. Password ini tidak bisa dilihat lagi setelah ditutup.</p>
+  <code class="mono" style="font-size: 1.15rem; overflow-wrap: anywhere">{fresh.pass}</code><div class="row"><button class="btn small" onclick={copyPass}>{copied ? 'Tersalin' : 'Salin'}</button><button class="btn small" onclick={() => (fresh = null)}>Tutup</button></div></div>{/if}
 <input type="search" placeholder="Cari username atau email" aria-label="Cari peserta" bind:value={search} oninput={() => (page = 0)} style="max-width: 22rem" />
 {#if error}<p class="note bad">{error}</p>{:else if !data}<Skeleton rows={8} />{:else}
   <p class="muted">{num(data.total)} akun</p>
@@ -34,6 +40,7 @@
         {#if u.role === 'player' && !slop[u.id]}<button class="btn small" onclick={() => brand(u)}>Cap AI slopper</button>{/if}
         <button class="btn small" onclick={() => set(u, { hidden: !u.hidden })}>{u.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
         <button class="btn small" onclick={() => set(u, { banned: !u.banned }, u.banned ? '' : `Blokir ${u.username}?`)}>{u.banned ? 'Buka blokir' : 'Blokir'}</button>
+        {#if u.role === 'player'}<button class="btn small" onclick={() => resetPass(u)}>Reset password</button>{/if}
         <button class="btn small danger" onclick={() => del(u)}>Hapus</button></div>{:else}<span class="muted">Ini kamu</span>{/if}</td></tr>
     {:else}<tr><td colspan="4" class="empty">Tidak ditemukan.</td></tr>{/each}</tbody></table></div>
   <Pager bind:page total={data.total} size={50} />

@@ -29,7 +29,7 @@
     : app.config?.ends_at ? ['Sisa waktu', countdown(Date.parse(app.config.ends_at) - app.now)] : null)
   const parts = $derived(app.path.split('/').filter(Boolean))
   const page = $derived(parts[0] ?? '')
-  const authPages = ['login', 'register', 'forgot', 'reset']
+  const authPages = ['login', 'register', 'forgot']
   const url = $derived(app.path + (app.query.size ? '?' + app.query : ''))
   const PRIVATE = ['dashboard', 'challenges', 'scoreboard', 'friends', 'profile', 'u', 'team', 'account', 'admin', 'shame']
   const known = $derived(['', 'shame', 'dashboard', 'challenges', 'scoreboard', 'friends', 'profile', ...authPages].includes(page) || (['u', 'team', 'account'].includes(page) && parts[1]) || (page === 'admin' && isAdmin()))
@@ -52,7 +52,6 @@
   })
   $effect(() => { if (redirect) go(redirect, true) })
   const showBoard = $derived(app.config?.scoreboard !== 'hidden' || isAdmin())
-  $effect(() => { if (app.recovery && app.path !== '/reset') go('/reset', true) })
   // URL seperti /u/%zz tidak boleh membuat halaman macet.
   const decode = (x) => { try { return decodeURIComponent(x) } catch { return x } }
   async function logout() {
@@ -100,6 +99,7 @@
           {@render tab('/dashboard', 'grid', 'Dashboard')}
           {@render tab('/challenges', 'flag', 'Challenges')}
           {#if showBoard}{@render tab('/scoreboard', 'trophy', 'Scoreboard')}{/if}
+          {@render tab('/shame', 'shame', 'Wall of Shame')}
           {@render tab('/friends', 'friends', 'Teman', app.me.friend_requests)}
           {@render tab('/profile', 'user', 'Akun')}
         {:else}
@@ -126,8 +126,8 @@
 <style>
   .solo { max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; }
   header { background: var(--link); }
-  .top { display: flex; align-items: end; gap: 2rem; min-height: 4.4rem; padding: 0 max(1.2rem, calc(50vw - 40rem)); }
-  .brand { padding-bottom: .62rem; color: #fff; text-decoration: none; min-width: 0; } .brand:hover { background: none; color: var(--lime); }
+  .top { display: flex; align-items: end; gap: 1.4rem; min-height: 4.4rem; padding: 0 max(1.2rem, calc(50vw - 40rem)); }
+  .brand { flex: 0 1 auto; padding-bottom: .62rem; color: #fff; text-decoration: none; min-width: 0; } .brand:hover { background: none; color: var(--lime); }
   nav { flex: 1; display: flex; gap: .2rem; } nav:not(.dock) { justify-content: flex-end; } nav a { display: flex; align-items: center; gap: .55rem; padding: .6rem .95rem .7rem .7rem; border: var(--b); border-color: transparent; border-bottom: 0; color: #fff; font-weight: 700; text-decoration: none; white-space: nowrap; outline-offset: -4px; outline-color: currentColor; }
   .ic { position: relative; display: grid; place-items: center; width: 1.95rem; height: 1.95rem; border: 2px solid transparent; }
   nav a:hover { background: none; color: #fff; } nav a:hover .ic { background: #fff; color: var(--ink); border-color: var(--ink); }
@@ -144,7 +144,8 @@
   .toasts { position: fixed; right: 1.2rem; bottom: 1.2rem; display: grid; gap: .6rem; max-width: min(24rem, calc(100vw - 2.4rem)); z-index: 10; } .toasts .note { box-shadow: 5px 5px 0 var(--ink); }
   @media (max-width: 760px) { .top { padding-inline: .7rem; gap: .8rem; min-height: 3.9rem; align-items: center; justify-content: space-between; } nav:not(.dock) { flex: none; gap: 0; align-self: end; } nav:not(.dock) a { font-size: .98rem; } nav:not(.dock) .ic { display: none; } nav:not(.dock) a { padding: .5rem .65rem .7rem; } .tool { flex-wrap: wrap; gap: .5rem .8rem; padding-inline: .7rem; } .url { flex-basis: 100%; } .me { flex: 1; } .me .btn { margin-left: auto; } main { padding: 1.6rem .9rem 4rem; } }
   /* Di layar sempit menu peserta pindah ke bawah, terjangkau jempol dan terlihat semua. */
-  @media (max-width: 1020px) {
+  @media (max-width: 1279px) {
+    .dock a[href='/shame'] { display: none; } /* di layar sempit dibuka dari Scoreboard */
     .dock { position: fixed; inset: auto 0 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; background: #fff; border-top: var(--b); padding-bottom: env(safe-area-inset-bottom); }
     .dock a, .dock a[aria-current] { flex-direction: column; justify-content: center; gap: .1rem; margin: 0; padding: .4rem .1rem .45rem; border: 0; color: var(--ink); font-size: .76rem; } .dock a:hover { color: var(--ink); } .dock a[aria-current] { background: var(--lime); } .dock a[aria-current] .ic { background: #fff; }
     .brand, .adm { padding-block: .4rem; margin: 0; } .top:has(.dock) { align-items: center; justify-content: space-between; } header:has(.dock) ~ main { padding-bottom: 7rem; } header:has(.dock) ~ main.flush { padding-bottom: 4.2rem; } header:has(.dock) ~ .toasts { bottom: 5.2rem; }

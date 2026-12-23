@@ -8,7 +8,6 @@ export const app = $state({
   config: null,
   session: null,
   me: null,
-  recovery: false,
   now: Date.now(), // waktu server, berdetak tiap detik
   path: location.pathname,
   query: new URLSearchParams(location.search),
@@ -90,8 +89,7 @@ export async function boot() {
     app.error = e.message
   }
   app.ready = true
-  sb.auth.onAuthStateChange((event, session) => {
-    if (event === 'PASSWORD_RECOVERY') app.recovery = true
+  sb.auth.onAuthStateChange((_, session) => {
     const changed = session?.user.id !== app.session?.user.id
     app.session = session
     // Jangan memanggil supabase langsung di callback ini (bisa deadlock).

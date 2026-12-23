@@ -169,6 +169,19 @@ await test('ganti password wajib password lama; role bisa diubah langsung', asyn
   ok(await root.from('profiles').update({ role: 'admin' }).eq('id', v.uid)); await rpc(v, 'admin_stats'); ok(await root.from('profiles').update({ role: 'player' }).eq('id', v.uid)); await fails(v.rpc('admin_stats'), /admin/)
   await fails(root.from('profiles').update({ role: 'dewa' }).eq('id', v.uid))
 })
+await test('admin reset password peserta: sesi lama mati, password baru berlaku, admin lain tidak bisa disasar', async () => {
+  const email = `reset_${run}@test.local`, r = await user('reset'), login = (password) => mk(env.ANON_KEY).auth.signInWithPassword({ email, password })
+  await fails(a.rpc('admin_reset_password', { p_user: r.uid }), /admin/); await fails(anon.rpc('admin_reset_password', { p_user: r.uid })); await fails(admin.rpc('admin_reset_password', { p_user: admin.uid }), /sendiri/)
+  ok(await root.from('profiles').update({ role: 'admin' }).eq('id', r.uid)); await fails(admin.rpc('admin_reset_password', { p_user: r.uid }), /peserta/); ok(await root.from('profiles').update({ role: 'player' }).eq('id', r.uid)); assert.ok(!(await login('rahasia123')).error)
+  const p = await rpc(admin, 'admin_reset_password', { p_user: r.uid }); assert.match(p, /^[A-Za-z0-9]{16}$/); assert.ok((await login('rahasia123')).error); assert.ok((await r.auth.refreshSession()).error)
+  const n = mk(env.ANON_KEY); ok(await n.auth.signInWithPassword({ email, password: p })); ok(await n.auth.updateUser({ password: 'gantilagi1', current_password: p })); assert.ok(!(await login('gantilagi1')).error); await rpc(admin, 'admin_delete_user', { p_user: r.uid })
+})
+await test('saran teman: teman yang sama di atas, tanpa admin, diri sendiri, atau yang sudah terhubung', async () => {
+  ok(await root.from('friendships').delete().not('requester', 'is', null)); ok(await root.from('friendships').insert([{ requester: a.uid, addressee: b.uid, accepted: true }, { requester: c.uid, addressee: b.uid, accepted: true }, { requester: v.uid, addressee: a.uid, accepted: false }]))
+  const r = await rpc(a, 'friend_suggestions'), id = r.map((x) => x.id); assert.equal(id[0], c.uid); assert.equal(r[0].mutual, 1); for (const x of [a, b, v, admin]) assert.ok(!id.includes(x.uid)); assert.ok(!JSON.stringify(r).includes('@test'))
+  ok(await root.from('profiles').update({ hidden: true }).eq('id', c.uid)); assert.ok(!(await rpc(a, 'friend_suggestions')).some((x) => x.id === c.uid)); ok(await root.from('profiles').update({ hidden: false }).eq('id', c.uid))
+  await fails(anon.rpc('friend_suggestions')); ok(await root.from('friendships').delete().not('requester', 'is', null))
+})
 await test('anti slop: flag jebakan & cap admin langsung masuk Wall of Shame, tidak menahan siapa pun', async () => {
   await wipe(); const id = await save({ title: 'Jebakan' }), bait = async (u) => (await rpc(u, 'challenge_note', { p_challenge: id })).match(/\S*\{[0-9a-f]{20}\}/)[0], wall = async () => (await rpc(b, 'wall_of_shame')).map((r) => [r.username, r.kind, r.hits]).sort()
   const x = await bait(a), y = await bait(b); assert.notEqual(x, y); assert.equal(await rpc(admin, 'challenge_note', { p_challenge: id }), null); await fails(anon.rpc('challenge_note', { p_challenge: id })); assert.equal(await rpc(a, 'challenge_note', { p_challenge: hid }), null)

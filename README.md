@@ -35,6 +35,11 @@ Yang tidak bisa diatur lewat SQL: nyalakan *Confirm email* (dengan SMTP sendiri)
 dan CAPTCHA bila ada pendaftaran bot. Header CSP di `vercel.json` dan `public/_headers` mengizinkan
 `*.supabase.co`; tambahkan domainmu bila memakai custom domain Supabase.
 
+### Reset password
+
+Hanya admin yang bisa me-reset, lewat Admin → Peserta → Reset password. Peserta diarahkan membuka tiket Discord.
+Untuk admin yang lupa password: ubah sementara `role`-nya jadi `player` di Table Editor, lalu minta admin lain me-reset.
+
 ### Ganti password
 
 Form di halaman Akun selalu meminta password lama. Supaya server juga menolaknya bila form dilewati,

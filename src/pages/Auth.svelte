@@ -1,7 +1,8 @@
 <script>
-  import { app, go, toast, loadMe } from '../lib/state.svelte.js'
+  import { app, loadMe } from '../lib/state.svelte.js'
   import { sb, q, rpc } from '../lib/supabase.js'
 
+  import { DISCORD } from '../lib/brand.js'
   import Logo from '../ui/Logo.svelte'
 
   let { mode } = $props()
@@ -9,7 +10,7 @@
   let busy = $state(false), error = $state(''), sent = $state('')
   const T = {
     login: ['Masuk', 'Masuk'], register: ['Daftar', 'Buat akun'],
-    forgot: ['Lupa password', 'Kirim tautan reset'], reset: ['Password baru', 'Simpan password'],
+    forgot: ['Lupa password'],
   }
   $effect(() => { mode; error = ''; sent = '' })
 
@@ -25,13 +26,6 @@
         const d = await q(sb.auth.signUp({ email, password, options: { data: { username: username.trim() }, emailRedirectTo: location.origin + '/dashboard' } }))
         if (d.session) { app.session = d.session; await loadMe() }
         else sent = `Kami mengirim tautan konfirmasi ke ${email}. Buka tautan itu untuk mengaktifkan akun.`
-      } else if (mode === 'forgot') {
-        await q(sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/reset' }))
-        sent = `Jika ${email} terdaftar, tautan reset sudah dikirim.`
-      } else {
-        await q(sb.auth.updateUser({ password }))
-        app.recovery = false
-        toast('Password tersimpan.', 'good'); go('/dashboard')
       }
     } catch (e) { error = e.message }
     busy = false
@@ -43,8 +37,10 @@
   <h1>{T[mode][0]}</h1>
   {#if mode === 'register' && !app.config.registration_open}
     <p class="note warn">Pendaftaran sedang ditutup.</p>
-  {:else if mode === 'reset' && !app.session}
-    <p class="note warn">Tautan reset tidak valid atau kedaluwarsa. <a href="/forgot">Minta tautan baru</a></p>
+  {:else if mode === 'forgot'}
+    <p>Password hanya bisa di-reset oleh admin. Buka tiket di Discord, lalu sebutkan username dan email akunmu.</p>
+    <p>Admin akan memastikan akun itu milikmu, lalu mengirim password sementara di tiket.</p>
+    {#if DISCORD}<div><a class="btn primary" href={DISCORD} target="_blank" rel="noopener noreferrer">Buka Discord</a></div>{/if}
   {:else if sent}
     <p class="note good">{sent}</p>
   {:else}
@@ -55,15 +51,11 @@
           <small>3–24 karakter: huruf, angka, titik, _ atau -. Tampil di scoreboard dan tidak bisa diganti.</small>
         </label>
       {/if}
-      {#if mode !== 'reset'}
-        <label class="field">Email <input type="email" bind:value={email} required autocomplete="email" /></label>
-      {/if}
-      {#if mode !== 'forgot'}
+      <label class="field">Email <input type="email" bind:value={email} required autocomplete="email" /></label>
         <label class="field">Password
           <input type="password" bind:value={password} required minlength={mode === 'login' ? undefined : 8} autocomplete={mode === 'login' ? 'current-password' : 'new-password'} />
           {#if mode !== 'login'}<small>Minimal 8 karakter.</small>{/if}
         </label>
-      {/if}
       {#if error}<p class="note bad" role="alert">{error}</p>{/if}
       <button class="btn primary" disabled={busy}>{busy ? 'Sebentar…' : T[mode][1]}</button>
     </form>
