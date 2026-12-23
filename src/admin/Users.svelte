@@ -1,0 +1,33 @@
+<script>
+  import Skeleton from '../ui/Skeleton.svelte'
+  import { ask, app, attempt } from '../lib/state.svelte.js'
+  import { q, rpc, sb } from '../lib/supabase.js'
+  import { when, num } from '../lib/format.js'
+  import Pager from './Pager.svelte'
+  let search = $state(''), page = $state(0), data = $state(null), error = $state(''), seq = 0
+  async function load() {
+    const n = ++seq
+    try { const d = await rpc('admin_users', { p_search: search, p_limit: 50, p_offset: page * 50 }); if (n === seq) data = d } catch (e) { error = e.message }
+  }
+  $effect(() => { search; page; const t = setTimeout(load, 200); return () => clearTimeout(t) })
+  const set = async (u, v, warn) => (!warn || (await ask(warn))) && attempt(async () => { await q(sb.from('profiles').update(v).eq('id', u.id)); await load() }, 'Tersimpan.')
+  const del = async (u) => (await ask(`Hapus akun ${u.username} secara permanen?${app.config.team_mode ? '' : ' Semua solve-nya ikut hilang.'}`)) && attempt(async () => { await rpc('admin_delete_user', { p_user: u.id }); await load() }, 'Akun dihapus.')
+</script>
+
+<h1>Peserta</h1>
+<input type="search" placeholder="Cari username atau email" aria-label="Cari peserta" bind:value={search} oninput={() => (page = 0)} style="max-width: 22rem" />
+{#if error}<p class="note bad">{error}</p>{:else if !data}<Skeleton rows={8} />{:else}
+  <p class="muted">{num(data.total)} akun</p>
+  <div class="table"><table><thead><tr><th>Username</th><th>Tim</th><th class="n">Terdaftar</th><th></th></tr></thead><tbody>
+    {#each data.rows as u (u.id)}<tr>
+      <td><a href="/u/{u.username}"><b>{u.username}</b></a> {#if u.role === 'admin'}<span class="tag warn">Admin</span>{/if} {#if u.banned}<span class="tag bad">Diblokir</span>{/if} {#if u.hidden}<span class="tag">Disembunyikan</span>{/if} {#if !u.confirmed}<span class="tag">Belum konfirmasi</span>{/if}<br /><span class="muted">{u.email}</span></td>
+      <td>{#if u.team}{u.team} <button class="btn small" onclick={() => set(u, { team_id: null }, `Keluarkan ${u.username} dari tim ${u.team}? Poin tim tidak berubah.`)}>Keluarkan</button>{:else}–{/if}</td>
+      <td class="n muted">{when(u.created_at)}</td>
+      <td>{#if u.id !== app.me.id}<div class="row" style="justify-content: end">
+        <button class="btn small" onclick={() => set(u, { role: u.role === 'admin' ? 'player' : 'admin' }, u.role === 'admin' ? `Cabut akses admin ${u.username}?` : `Jadikan ${u.username} admin? Admin bisa melihat semua flag.`)}>{u.role === 'admin' ? 'Cabut admin' : 'Jadikan admin'}</button>
+        <button class="btn small" onclick={() => set(u, { hidden: !u.hidden })}>{u.hidden ? 'Tampilkan' : 'Sembunyikan'}</button>
+        <button class="btn small" onclick={() => set(u, { banned: !u.banned }, u.banned ? '' : `Blokir ${u.username}?`)}>{u.banned ? 'Buka blokir' : 'Blokir'}</button>
+        <button class="btn small danger" onclick={() => del(u)}>Hapus</button></div>{:else}<span class="muted">Ini kamu</span>{/if}</td></tr>
+    {:else}<tr><td colspan="4" class="empty">Tidak ditemukan.</td></tr>{/each}</tbody></table></div>
+  <Pager bind:page total={data.total} size={50} />
+{/if}

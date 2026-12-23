@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="KTCG CTF, kompetisi web exploitation" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>KTCG CTF</title>
+    <style>
+      #boot { position: fixed; inset: 0; display: grid; place-items: center; padding: 1.2rem; background: #1a1aff; color: #0c0c14; font: 700 1rem/1.4 ui-monospace, Consolas, monospace; }
+      #boot > div { width: min(30rem, 100%); border: 3px solid #0c0c14; background: #fff; box-shadow: 10px 10px 0 #0c0c14; }
+      #boot p { display: flex; gap: .8rem; margin: 0; padding: .7rem .9rem; border-bottom: 3px solid #0c0c14; background: #dfe3ff; } #boot b { padding: 0 .4rem; background: #ffe14d; } #boot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #boot section { display: flex; align-items: center; gap: 1.2rem; padding: 1.8rem 1.4rem; } #boot svg { flex: none; } #boot i { flex: 1; height: 30px; border: 3px solid #0c0c14; background: repeating-linear-gradient(90deg, #c9ff2f 0 20px, #0c0c14 20px 24px) 0 0 / 24px 100%; animation: boot .4s steps(6) infinite; }
+      @keyframes boot { to { background-position-x: 24px; } } @media (prefers-reduced-motion: reduce) { #boot i { animation: none; } }
+    </style>
+  </head>
+  <body>
+    <div id="boot" role="status" aria-label="Memuat KTCG CTF"><div>
+      <p aria-hidden="true"><b>GET</b><span id="boot-url">/</span></p>
+      <section><svg width="56" height="56" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" fill="#0c0c14" /><path d="M7 6h5v20H7zM13.5 6H27l-4.5 5L27 16H13.5zM13.5 17.5h6L26 26h-6.5z" fill="#c9ff2f" /></svg><i></i></section>
+      <noscript><section>Situs ini butuh JavaScript. Nyalakan dulu, lalu muat ulang.</section></noscript>
+    </div></div>
+    <script src="/boot.js"></script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
