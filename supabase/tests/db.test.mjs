@@ -44,7 +44,7 @@ const hid = await save({ title: 'Sembunyi', state: 'hidden' })
 const pre = await save({ title: 'Lanjutan', requires: [stat], description: 'isi-terkunci' })
 
 await test('pemain & anon tidak bisa membaca/menulis tabel sensitif', async () => {
-  for (const t of ['flags', 'hints', 'challenges', 'submissions', 'solves', 'profiles', 'teams', 'awards', 'hint_unlocks', 'friendships']) {
+  for (const t of ['flags', 'hints', 'challenges', 'submissions', 'solves', 'profiles', 'teams', 'awards', 'hint_unlocks', 'friendships', 'slop']) {
     assert.deepEqual(ok(await a.from(t).select('*')), [], t)
     await fails(anon.from(t).select('*'))
   }
@@ -168,6 +168,18 @@ await test('ganti password wajib password lama; role bisa diubah langsung', asyn
   ok(await v.auth.updateUser({ password: 'barubaru123', current_password: 'rahasia123' }))
   ok(await root.from('profiles').update({ role: 'admin' }).eq('id', v.uid)); await rpc(v, 'admin_stats'); ok(await root.from('profiles').update({ role: 'player' }).eq('id', v.uid)); await fails(v.rpc('admin_stats'), /admin/)
   await fails(root.from('profiles').update({ role: 'dewa' }).eq('id', v.uid))
+})
+await test('anti slop: flag jebakan & cap admin langsung masuk Wall of Shame, tidak menahan siapa pun', async () => {
+  await wipe(); const id = await save({ title: 'Jebakan' }), bait = async (u) => (await rpc(u, 'challenge_note', { p_challenge: id })).match(/\S*\{[0-9a-f]{20}\}/)[0], wall = async () => (await rpc(b, 'wall_of_shame')).map((r) => [r.username, r.kind, r.hits]).sort()
+  const x = await bait(a), y = await bait(b); assert.notEqual(x, y); assert.equal(await rpc(admin, 'challenge_note', { p_challenge: id }), null); await fails(anon.rpc('challenge_note', { p_challenge: id })); assert.equal(await rpc(a, 'challenge_note', { p_challenge: hid }), null)
+  assert.equal((await submit(a, id, y)).status, 'incorrect'); assert.deepEqual(await wall(), [])
+  assert.equal((await submit(a, id, x)).status, 'slop'); assert.equal((await get(a, id)).attempts, 1); assert.equal((await submit(a, id)).status, 'correct')
+  await rpc(b, 'report_bot'); await rpc(b, 'report_bot'); await rpc(admin, 'report_bot')
+  await fails(anon.rpc('wall_of_shame')); await fails(a.rpc('admin_mark_slop', { p_user: b.uid }), /admin/); await fails(admin.rpc('admin_mark_slop', { p_user: admin.uid }), /peserta/)
+  const s = (await rpc(admin, 'admin_submissions', { p_correct: true })).rows[0]; assert.equal(s.user_id, a.uid); assert.ok(s.player); await rpc(admin, 'admin_mark_slop', { p_user: c.uid })
+  assert.deepEqual(await wall(), [[`ana_${run}`, 'bait', 1], [`budi_${run}`, 'bot', 1], [`citra_${run}`, 'manual', 1]]); assert.ok(!/\{[0-9a-f]{20}\}|@test/.test(JSON.stringify(await rpc(b, 'wall_of_shame'))))
+  await rpc(c, 'report_bot'); assert.equal((await wall())[2][1], 'manual')
+  ok(await a.from('slop').delete().eq('user_id', a.uid)); assert.equal((await wall()).length, 3); ok(await admin.from('slop').delete().in('user_id', [a.uid, b.uid, c.uid])); assert.deepEqual(await wall(), []); await wipe()
 })
 await test('aktivitas terbaru: butuh login, ikut freeze dan scoreboard tersembunyi, tanpa soal tersembunyi', async () => {
   await wipe(); const id = await save({ title: 'Umpan' }); await submit(a, id); await submit(b, id)

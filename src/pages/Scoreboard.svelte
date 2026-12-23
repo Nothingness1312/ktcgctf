@@ -24,7 +24,7 @@
 </script>
 
 <div class="stack" style="gap: 1.5rem">
-  <div class="row between"><h1>Scoreboard</h1>{#if isAdmin() && data}<button class="btn small" onclick={csv}>Ekspor CSV</button>{/if}</div>
+  <div class="row between"><h1>Scoreboard</h1><a class="btn" href="/shame">Wall of Shame</a>{#if isAdmin() && data}<button class="btn small" onclick={csv}>Ekspor CSV</button>{/if}</div>
   {#if error}<p class="note bad">{error}</p>{/if}
   {#if app.config.frozen}<p class="note warn">{isAdmin() ? 'Papan skor dibekukan untuk peserta. Kamu melihat data langsung.' : `Papan skor dibekukan sejak ${when(app.config.freeze_at)}. Hasil akhir diumumkan panitia.`}</p>{/if}
   {#if data?.rows.length}

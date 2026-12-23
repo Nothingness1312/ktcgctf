@@ -49,7 +49,7 @@
   </div>{/if}
   <News />
 </div>
-<footer><div class="wrap">Uji hanya target yang tertulis di dalam soal. Jangan merusak atau mengambil data.</div></footer>
+<footer><div class="wrap">Uji hanya target yang tertulis di dalam soal. Jangan merusak atau mengambil data. Ketauan AI slopper, namamu masuk Wall of Shame.</div></footer>
 
 <style>
   .wrap { max-width: 82.4rem; margin: 0 auto; padding: 0 1.2rem; }

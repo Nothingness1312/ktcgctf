@@ -1,9 +1,10 @@
 <script>
+  import Shame from './pages/Shame.svelte'
   import Logo from './ui/Logo.svelte'
   import Confirm from './ui/Confirm.svelte'
   import Skeleton from './ui/Skeleton.svelte'
   import { app, boot, phase, isAdmin, go } from './lib/state.svelte.js'
-  import { configured, sb } from './lib/supabase.js'
+  import { configured, rpc, sb } from './lib/supabase.js'
   import { countdown, num } from './lib/format.js'
   import { brandName } from './lib/brand.js'
   import Icon from './ui/Icon.svelte'
@@ -30,8 +31,8 @@
   const page = $derived(parts[0] ?? '')
   const authPages = ['login', 'register', 'forgot', 'reset']
   const url = $derived(app.path + (app.query.size ? '?' + app.query : ''))
-  const PRIVATE = ['dashboard', 'challenges', 'scoreboard', 'friends', 'profile', 'u', 'team', 'account', 'admin']
-  const known = $derived(['', 'dashboard', 'challenges', 'scoreboard', 'friends', 'profile', ...authPages].includes(page) || (['u', 'team', 'account'].includes(page) && parts[1]) || (page === 'admin' && isAdmin()))
+  const PRIVATE = ['dashboard', 'challenges', 'scoreboard', 'friends', 'profile', 'u', 'team', 'account', 'admin', 'shame']
+  const known = $derived(['', 'shame', 'dashboard', 'challenges', 'scoreboard', 'friends', 'profile', ...authPages].includes(page) || (['u', 'team', 'account'].includes(page) && parts[1]) || (page === 'admin' && isAdmin()))
   // Belum login → halaman dalam dialihkan ke /login. Sudah login → login/daftar tidak bisa dibuka; harus keluar dulu.
   const redirect = $derived.by(() => {
     if (!app.ready || !app.config) return ''
@@ -41,6 +42,13 @@
       return /^\/(?![/\\])/.test(next) && PRIVATE.includes(next.split(/[/?]/)[1]) ? next : '/dashboard'
     }
     return ''
+  })
+  // Browser yang dikendalikan bot biasanya mengaku lewat navigator.webdriver atau user agent. Cukup sekali per muat halaman.
+  let reported = false
+  $effect(() => {
+    if (!(navigator.webdriver || /headless|gptbot|chatgpt|claude|perplexity|puppeteer|playwright|selenium/i.test(navigator.userAgent)) || !app.me || isAdmin() || reported) return
+    reported = true
+    rpc('report_bot').catch(() => {})
   })
   $effect(() => { if (redirect) go(redirect, true) })
   const showBoard = $derived(app.config?.scoreboard !== 'hidden' || isAdmin())
@@ -64,6 +72,7 @@
   {:else if page === 'dashboard'}<Dashboard />
   {:else if page === 'challenges'}<Challenges />
   {:else if page === 'scoreboard'}<Scoreboard />
+  {:else if page === 'shame'}<Shame />
   {:else if page === 'friends'}<Friends />
   {:else if page === 'u' && parts[1]}{#key parts[1]}<User name={decode(parts[1])} />{/key}
   {:else if (page === 'team' || page === 'account') && parts[1]}{#key parts[1]}<Account id={parts[1]} />{/key}
