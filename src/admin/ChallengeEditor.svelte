@@ -1,5 +1,5 @@
 <script>
-  import { ask, toast, attempt } from '../lib/state.svelte.js'
+  import { app, ask, toast, attempt } from '../lib/state.svelte.js'
   import { q, rpc, sb } from '../lib/supabase.js'
   import { calcValue, md, size, DIFF } from '../lib/format.js'
   import { CLASSES } from '../lib/brand.js'
@@ -7,17 +7,23 @@
 
   let { initial, all, cats, saved, onclose } = $props()
   // svelte-ignore state_referenced_locally
-  let c = $state({ ...initial, hints: initial.hints.toSorted((a, b) => a.position - b.position) })
+  let c = $state({ ...initial, flags: initial.flags.filter((f) => f.kind !== 'decoy'), hints: initial.hints.toSorted((a, b) => a.position - b.position) })
+  // svelte-ignore state_referenced_locally
+  let decoys = $state(initial.flags.filter((f) => f.kind === 'decoy'))
   // svelte-ignore state_referenced_locally
   let release = $state(toLocal(initial.release_at))
   let el, busy = $state(false), uploading = $state(false), preview = $state(false), error = $state('')
   // svelte-ignore state_referenced_locally
-  const before = JSON.stringify([c, release])
+  const before = JSON.stringify([c, release, decoys])
   // svelte-ignore state_referenced_locally
   const originalPaths = initial.files.map((f) => f.path)
   let done = false
   $effect(() => { el.showModal() })
 
+  const fake = () => {
+    const r = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => x.toString(16).padStart(2, '0')).join(''), f = app.config.flag_format
+    return f.includes('...') ? f.replace('...', r) : `ktcg{${r}}`
+  }
   const samples = $derived([1, 5, 10, 20, 30, 50, 100].map((s) => [s, calcValue(c, s)]))
   const others = $derived((all ?? []).filter((x) => x.id !== c.id))
   const bucket = () => sb.storage.from('challenge-files')
@@ -40,8 +46,10 @@
     busy = true; error = ''
     try {
       if (c.scoring === 'dynamic' && c.minimum > c.initial) throw new Error('Nilai minimum tidak boleh lebih besar dari nilai awal.')
+      const norm = (f) => f.value.trim().toLowerCase()
+      if (decoys.some((d) => norm(d) && c.flags.some((f) => norm(f) === norm(d)))) throw new Error('Flag palsu tidak boleh sama dengan flag asli.')
       const { isNew, ...body } = $state.snapshot(c)
-      await rpc('admin_save_challenge', { p: { ...body, release_at: fromLocal(release) } })
+      await rpc('admin_save_challenge', { p: { ...body, flags: [...body.flags, ...$state.snapshot(decoys)], release_at: fromLocal(release) } })
       done = true
       const gone = originalPaths.filter((p) => !c.files.some((f) => f.path === p))
       if (gone.length) await bucket().remove(gone)
@@ -51,7 +59,7 @@
     busy = false
   }
   async function close() {
-    if (JSON.stringify([c, release]) !== before && !(await ask('Buang perubahan yang belum disimpan?'))) return
+    if (JSON.stringify([c, release, decoys]) !== before && !(await ask('Buang perubahan yang belum disimpan?'))) return
     el.close()
   }
   function closed() {
@@ -83,6 +91,13 @@
         <label class="check"><input type="checkbox" bind:checked={f.ignore_case} /> Abaikan kapital</label>
         <button type="button" class="x" aria-label="Hapus flag" onclick={() => c.flags.splice(i, 1)}>×</button></div>{/each}
       <div><button type="button" class="btn small" onclick={() => c.flags.push({ kind: 'exact', value: '', ignore_case: false })}>Tambah flag</button></div>
+    </fieldset>
+
+    <fieldset><legend>Flag palsu (jebakan)</legend>
+      <p class="help">Siapa pun yang mengirim flag ini otomatis masuk Wall of Shame. Taruh di tempat yang gampang ditemukan AI atau scanner, misalnya komentar HTML atau robots.txt di target.</p>
+      {#each decoys as f, i}<div class="line"><input class="mono" bind:value={f.value} aria-label="Flag palsu {i + 1}" maxlength="500" placeholder={'ktcg{...}'} />
+        <button type="button" class="x" aria-label="Hapus flag palsu {i + 1}" onclick={() => decoys.splice(i, 1)}>×</button></div>{/each}
+      <div><button type="button" class="btn small" onclick={() => decoys.push({ kind: 'decoy', value: fake(), ignore_case: false })}>Tambah flag palsu</button></div>
     </fieldset>
 
     <fieldset><legend>Scoring</legend>

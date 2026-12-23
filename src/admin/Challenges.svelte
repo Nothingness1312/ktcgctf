@@ -68,7 +68,7 @@
   <input type="search" placeholder="Cari soal atau kategori" aria-label="Cari soal" bind:value={search} style="max-width: 22rem" />
   <div class="table"><table><thead><tr><th>Soal</th><th>Kesulitan</th><th>Scoring</th><th>Status</th><th></th></tr></thead>
     <tbody>{#each shown as c (c.id)}<tr>
-      <td><b>{c.title}</b> <span class="muted">{c.category}</span>{#if !c.flags.length} <span class="tag bad">Tanpa flag</span>{/if}</td>
+      <td><b>{c.title}</b> <span class="muted">{c.category}</span>{#if !c.flags.some((f) => f.kind !== 'decoy')} <span class="tag bad">Tanpa flag</span>{/if}{#if c.flags.some((f) => f.kind === 'decoy')} <span class="tag warn">Ada jebakan</span>{/if}</td>
       <td>{DIFF[c.difficulty]}</td>
       <td>{c.scoring === 'static' ? `Statis ${c.initial}` : `Dinamis ${c.initial}–${c.minimum}`}</td>
       <td><button class="btn small" title="Klik untuk mengubah" onclick={() => toggle(c)}>{c.state === 'visible' ? 'Tampil' : 'Tersembunyi'}</button></td>

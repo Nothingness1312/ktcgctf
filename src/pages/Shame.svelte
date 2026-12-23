@@ -5,7 +5,7 @@
   import Skeleton from '../ui/Skeleton.svelte'
   let list = $state(null), error = $state('')
   rpc('wall_of_shame').then((d) => (list = d)).catch((e) => (error = e.message))
-  const WHY = { bait: 'Mengirim flag jebakan yang cuma kebaca AI', bot: 'Browser-nya dikendalikan bot', manual: 'Submit flag tanpa laporan yang sah di tiket' }
+  const WHY = { decoy: 'Mengirim flag palsu', bait: 'Mengirim flag jebakan yang cuma kebaca AI', bot: 'Browser-nya dikendalikan bot', manual: 'Submit flag tanpa laporan yang sah di tiket' }
 </script>
 
 <div class="stack" style="gap: 1.6rem">

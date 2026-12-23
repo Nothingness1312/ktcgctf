@@ -169,6 +169,14 @@ await test('ganti password wajib password lama; role bisa diubah langsung', asyn
   ok(await root.from('profiles').update({ role: 'admin' }).eq('id', v.uid)); await rpc(v, 'admin_stats'); ok(await root.from('profiles').update({ role: 'player' }).eq('id', v.uid)); await fails(v.rpc('admin_stats'), /admin/)
   await fails(root.from('profiles').update({ role: 'dewa' }).eq('id', v.uid))
 })
+await test('flag palsu: pengirim otomatis masuk Wall of Shame, flag asli tetap jalan, nilainya tidak bocor', async () => {
+  await wipe(); const id = await save({ title: 'Palsu', flags: [{ value: 'flag{asli}' }, { kind: 'decoy', value: 'flag{Palsu.*}' }] }), only = await save({ title: 'CumaPalsu', flags: [{ kind: 'decoy', value: 'flag{p2}' }] })
+  assert.ok(!JSON.stringify(await rpc(a, 'list_challenges')).includes('alsu.*')); assert.equal((await submit(admin, id, 'flag{palsu.*}')).status, 'admin_decoy'); assert.equal((await submit(b, id, 'flag{PalsuXYZ}')).status, 'incorrect')
+  assert.equal((await submit(a, id, ' flag{palsu.*} ')).status, 'slop'); const w = await rpc(b, 'wall_of_shame'); assert.deepEqual(w.map((r) => [r.username, r.kind]), [[`ana_${run}`, 'decoy']]); assert.ok(!JSON.stringify(w).includes('alsu.*'))
+  assert.equal((await submit(a, only, 'flag{p2}')).status, 'slop'); assert.equal((await rpc(b, 'wall_of_shame'))[0].hits, 2); assert.equal((await submit(a, id, 'flag{asli}')).status, 'correct'); assert.equal((await submit(b, only, 'flag{p2')).status, 'incorrect')
+  const st = (await rpc(admin, 'admin_stats')).per_challenge; assert.equal(st.find((x) => x.id === only).no_flag, true); assert.equal(st.find((x) => x.id === id).no_flag, false)
+  ok(await admin.from('slop').delete().eq('user_id', a.uid)); await wipe()
+})
 await test('admin reset password peserta: sesi lama mati, password baru berlaku, admin lain tidak bisa disasar', async () => {
   const email = `reset_${run}@test.local`, r = await user('reset'), login = (password) => mk(env.ANON_KEY).auth.signInWithPassword({ email, password })
   await fails(a.rpc('admin_reset_password', { p_user: r.uid }), /admin/); await fails(anon.rpc('admin_reset_password', { p_user: r.uid })); await fails(admin.rpc('admin_reset_password', { p_user: admin.uid }), /sendiri/)

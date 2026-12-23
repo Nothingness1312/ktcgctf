@@ -21,9 +21,10 @@
     correct: ['good', '200 OK. Benar! Poin masuk ke skormu.'],
     already_solved: ['good', app.config.team_mode ? 'Timmu sudah menyelesaikan soal ini.' : 'Kamu sudah menyelesaikan soal ini.'],
     rate_limited: ['warn', '429 Too Many Requests. Terlalu banyak flag salah. Tunggu semenit, lalu coba lagi.'],
-    slop: ['bad', '418 AI Slopper. Itu flag jebakan yang cuma kebaca AI. Namamu sekarang ada di Wall of Shame.'],
+    slop: ['bad', '418 AI Slopper. Itu flag palsu. Namamu sekarang ada di Wall of Shame.'],
     no_attempts: ['bad', '403 Forbidden. Kesempatan menjawab soal ini sudah habis.'],
     admin_correct: ['good', '200 OK. Flag cocok. Ini hanya tes admin, tidak dicatat.'],
+    admin_decoy: ['warn', 'Ini flag palsu. Peserta yang mengirimnya masuk Wall of Shame. Hanya tes admin, tidak dicatat.'],
     admin_incorrect: ['bad', 'Flag tidak cocok. Ini hanya tes admin, tidak dicatat.'],
   }
   async function submit(e) {
