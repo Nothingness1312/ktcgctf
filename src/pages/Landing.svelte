@@ -1,6 +1,6 @@
 <script>
   import { app, phase } from '../lib/state.svelte.js'
-  import { countdown, md, num, whenFull } from '../lib/format.js'
+  import { countdown, md, whenFull } from '../lib/format.js'
   import { CLASSES, tagline } from '../lib/brand.js'
   import { login, PARTS } from '../lib/sqli.js'
   import CatIcon from '../ui/CatIcon.svelte'
@@ -19,7 +19,6 @@
     <p>{tagline(c)} Main seperti bug bounty: celahnya nyata, laporkan temuanmu di Discord, dan flag diberikan kalau laporanmu valid.</p>
     {#if phase() === 'before'}<p>Dimulai dalam <b class="count">{countdown(Date.parse(c.starts_at) - app.now)}</b></p>{/if}
     <div class="row">{#if app.me}<a class="btn primary big" href="/challenges">Kerjakan soal</a><a class="btn big" href="/dashboard">Dashboard</a>{:else}{#if c.registration_open}<a class="btn primary big" href="/register">Daftar</a>{/if}<a class="btn big" href="/login">Masuk</a>{/if}</div>
-    <p class="facts">{num(c.accounts)} {c.team_mode ? 'tim' : 'peserta'}{#if c.challenges !== null}, {num(c.challenges)} challenge{/if}, {c.team_mode ? `main bertim maksimal ${c.max_team_size} orang` : 'main sendiri'}.</p>
   </div>
   <form class="win" onsubmit={run} autocomplete="off">
     <div class="tb mono"><span>toko-kue.local/login</span>{#if out}<b class={{ ok: out.user }}>{out.error ? '500' : out.user ? '200 OK' : '401'}</b>{/if}</div>
@@ -55,7 +54,7 @@
 <style>
   .wrap { max-width: 82.4rem; margin: 0 auto; padding: 0 1.2rem; }
   .hero { background: var(--link); color: #fff; border-bottom: var(--b); } .hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: 3.5rem; align-items: center; padding-block: 4.5rem 5rem; }
-  .copy { display: grid; gap: 1.6rem; } h1 { font-size: clamp(3.4rem, 8.4vw, 7.4rem); line-height: .86; letter-spacing: -.055em; } .copy p { font-size: 1.25rem; max-width: 32rem; line-height: 1.4; } .copy .facts { font-size: 1.02rem; } .count { background: var(--warn-bg); color: var(--ink); padding: 0 .4rem; font-variant-numeric: tabular-nums; }
+  .copy { display: grid; gap: 1.6rem; } h1 { font-size: clamp(3.4rem, 8.4vw, 7.4rem); line-height: .86; letter-spacing: -.055em; } .copy p { font-size: 1.25rem; max-width: 32rem; line-height: 1.4; } .count { background: var(--warn-bg); color: var(--ink); padding: 0 .4rem; font-variant-numeric: tabular-nums; }
   .win { min-width: 0; background: #fff; color: var(--ink); border: var(--b); box-shadow: 12px 12px 0 var(--ink); } .tb { display: flex; justify-content: space-between; align-items: center; min-height: 2.9rem; padding: .5rem 1rem; background: #62e6ff; border-bottom: var(--b); } .tb b { background: var(--bad-bg); border: 2px solid var(--ink); padding: .1rem .5rem; } .tb b.ok { background: var(--lime); }
   .in { display: grid; gap: 1.1rem; padding: 1.4rem; } pre { margin: 0; padding: 1rem; min-height: 6.4rem; background: var(--ink); color: #dfe3ff; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.8; font-size: .86rem; } mark { background: var(--lime); color: var(--ink); padding: .1em 0; } summary { cursor: pointer; font-weight: 700; } details { flex: 1 1 12rem; }
   .body { padding-block: 4.5rem; display: grid; gap: 4.5rem; } .body h2 { font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -.035em; margin-bottom: .4rem; }
