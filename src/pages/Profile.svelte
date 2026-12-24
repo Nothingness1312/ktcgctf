@@ -1,9 +1,30 @@
 <script>
+  import { untrack } from 'svelte'
   import { ask, app, toast, attempt, loadMe, isAdmin } from '../lib/state.svelte.js'
   import { rpc, q, sb, errText } from '../lib/supabase.js'
   import Avatar from '../ui/Avatar.svelte'
 
-  let bio = $state(app.me?.bio ?? ''), website = $state(app.me?.website ?? ''), avatar = $state(app.me?.avatar ?? '')
+  const FIELDS = ['bio', 'website', 'avatar']
+  const pick = (m) => Object.fromEntries(FIELDS.map((k) => [k, m?.[k] ?? '']))
+  // base = isi terakhir dari server. Kolom yang tidak diubah selalu mengikuti server,
+  // supaya tab atau HP lain yang halamannya sudah usang tidak menimpa foto dan bio.
+  let base = pick(app.me)
+  const p = $state(pick(app.me))
+  function sync(m) {
+    const now = pick(m)
+    for (const k of FIELDS) if (p[k] === base[k]) p[k] = now[k]
+    base = now
+  }
+  $effect(() => { const m = app.me; if (m) untrack(() => sync(m)) })
+  async function saveProfile() {
+    const m = await rpc('me')
+    if (!m) throw new Error('Sesi berakhir. Masuk lagi, lalu simpan ulang.')
+    sync(m)
+    await rpc('update_profile', { p_bio: p.bio, p_website: p.website, p_avatar: p.avatar })
+    // Server merapikan spasi; samakan dulu supaya kolom kembali dianggap belum diubah.
+    for (const k of FIELDS) p[k] = p[k].trim()
+    base = { ...p }
+  }
   let current = $state(''), password = $state(''), again = $state(''), pwError = $state(''), teamName = $state(''), code = $state(''), busy = $state(false)
   const me = $derived(app.me), team = $derived(app.me?.team)
   const captain = $derived(team?.captain_id === me?.id)
@@ -66,12 +87,12 @@
         {/if}
       </section>
     {/if}
-    <form class="panel stack" onsubmit={form(() => act(() => rpc('update_profile', { p_bio: bio, p_website: website, p_avatar: avatar }), 'Profil tersimpan.'))}>
+    <form class="panel stack" onsubmit={form(() => act(saveProfile, 'Profil tersimpan.'))}>
       <h2>Profil</h2>
-      <div class="ph"><Avatar name={me.username} url={avatar.trim()} size={84} />
-        <label class="field">Tautan foto profil <input type="url" bind:value={avatar} placeholder="https://…/foto.png" maxlength="500" pattern="https://.*" title="Harus diawali https://" /><small>Tautan langsung ke gambar, diawali https://. Kosongkan untuk memakai inisial.</small></label></div>
-      <label class="field">Bio <textarea bind:value={bio} maxlength="300"></textarea></label>
-      <label class="field">Website <input type="url" bind:value={website} placeholder="https://" maxlength="200" /></label>
+      <div class="ph"><Avatar name={me.username} url={p.avatar.trim()} size={84} />
+        <label class="field">Tautan foto profil <input type="url" bind:value={p.avatar} placeholder="https://…/foto.png" maxlength="500" pattern="https://.*" title="Harus diawali https://" /><small>Tautan langsung ke gambar, diawali https://. Kosongkan untuk memakai inisial.</small></label></div>
+      <label class="field">Bio <textarea bind:value={p.bio} maxlength="300"></textarea></label>
+      <label class="field">Website <input type="url" bind:value={p.website} placeholder="https://" maxlength="200" /></label>
       <div><button class="btn primary" disabled={busy}>Simpan profil</button></div>
     </form>
     <form class="panel stack" onsubmit={form(changePassword)}>

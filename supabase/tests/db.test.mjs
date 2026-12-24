@@ -198,6 +198,13 @@ await test('webhook: soal baru & perubahan dikabarkan, soal tersembunyi/terjadwa
   } finally { srv.close(); await rpc(admin, 'admin_set_webhook', { p_url: '', p_site: '' }) }
   assert.equal(await rpc(admin, 'admin_webhook_active'), false); await fails(admin.rpc('admin_test_webhook'), /belum diisi/)
 })
+await test('riwayat foto: perubahan tercatat, aksi teman tidak mengubah foto, peserta tidak bisa membacanya', async () => {
+  const sql = (s) => execSync('docker exec -i supabase_db_sitectf psql -U postgres -qtA -v ON_ERROR_STOP=1', { input: s, encoding: 'utf8' }).trim(), h = () => sql(`select old_url || '>' || new_url || '>' || (changed_by = user_id) from private.avatar_history where user_id = '${v.uid}' order by id`).split('\n').filter(Boolean)
+  const set = (u) => rpc(v, 'update_profile', { p_bio: '', p_website: '', p_avatar: u }), U = 'https://img.test/v.png'
+  sql(`delete from private.avatar_history where user_id = '${v.uid}'`); await set(''); sql(`delete from private.avatar_history where user_id = '${v.uid}'`)
+  await set(U); await set(U); await rpc(a, 'friend_add', { p_user: v.uid }); await rpc(a, 'friend_remove', { p_user: v.uid }); await set(''); assert.deepEqual(h(), [`>${U}>true`, `${U}>>true`])
+  for (let i = 0; i < 12; i++) await set(U + i); assert.equal(h().length, 10); await fails(v.schema('private').from('avatar_history').select('*'))
+})
 await test('flag palsu: pengirim otomatis masuk Wall of Shame, flag asli tetap jalan, nilainya tidak bocor', async () => {
   await wipe(); const id = await save({ title: 'Palsu', flags: [{ value: 'flag{asli}' }, { kind: 'decoy', value: 'flag{Palsu.*}' }] }), only = await save({ title: 'CumaPalsu', flags: [{ kind: 'decoy', value: 'flag{p2}' }] })
   assert.ok(!JSON.stringify(await rpc(a, 'list_challenges')).includes('alsu.*')); assert.equal((await submit(admin, id, 'flag{palsu.*}')).status, 'admin_decoy'); assert.equal((await submit(b, id, 'flag{PalsuXYZ}')).status, 'incorrect')
