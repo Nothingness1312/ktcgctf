@@ -57,7 +57,7 @@
 </form>
 <form class="panel stack" onsubmit={saveHook}><h2>Kabar ke Discord</h2>
   {#if hook === 'missing'}<p class="note warn">Jalankan <code>20261225100000_discord_webhook.sql</code> di Supabase dulu.</p>
-  {:else}<p>Soal yang baru tampil atau diubah dikabarkan ke channel Discord. Flag, hint, dan soal tersembunyi tidak pernah dikirim.</p>
+  {:else}<p>Soal baru (dengan tag role), perubahan soal, dan first blood dikabarkan ke channel Discord. Flag, hint, dan soal tersembunyi tidak pernah dikirim.</p>
     {#if hook}<p class="note good">Webhook tersambung.</p>{/if}
     <label class="field">URL webhook <input class="mono" type="password" autocomplete="off" bind:value={hookUrl} required placeholder="https://discord.com/api/webhooks/…" /><small>Rahasia. Setelah disimpan tidak ditampilkan lagi.</small></label>
     <div class="row"><button class="btn primary">{hook ? 'Ganti webhook' : 'Simpan webhook'}</button>{#if hook}<button type="button" class="btn" disabled={sending} onclick={testHook}>{sending ? 'Mengirim…' : 'Tes kirim'}</button><button type="button" class="btn danger" onclick={dropHook}>Putuskan</button>{/if}</div>{/if}</form>

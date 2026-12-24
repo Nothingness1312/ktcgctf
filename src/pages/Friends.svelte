@@ -7,22 +7,25 @@
   import FriendButton from '../ui/FriendButton.svelte'
 
   let list = $state(null), error = $state(''), query = $state(''), found = $state(null), hints = $state([]), seq = 0
+  // Foto yang sudah diketahui tetap dipakai saat orangnya pindah daftar.
+  const pics = new Map()
+  const seen = (d) => { for (const f of d) if (f.avatar) pics.set(f.id, f.avatar); return d }
   const by = (s) => (list ?? []).filter((f) => f.status === s)
-  async function load() { try { list = await rpc('list_friends'); error = '' } catch (e) { error = e.message } }
+  async function load() { try { list = seen(await rpc('list_friends')); error = '' } catch (e) { error = e.message } }
   async function search() {
     const n = ++seq
     if (query.trim().length < 2) return (found = null)
-    try { const d = await rpc('search_users', { p_query: query }); if (n === seq) found = d } catch (e) { error = e.message }
+    try { const d = await rpc('search_users', { p_query: query }); if (n === seq) found = seen(d) } catch (e) { error = e.message }
   }
   // Diam saja bila gagal; saran hanya pelengkap.
-  const suggest = () => rpc('friend_suggestions').then((d) => (hints = d)).catch(() => {})
+  const suggest = () => rpc('friend_suggestions').then((d) => (hints = seen(d))).catch(() => {})
   const refresh = () => Promise.all([load(), search(), suggest()])
   load(); suggest()
   $effect(() => { query; const t = setTimeout(search, 250); return () => clearTimeout(t) })
 </script>
 
 {#snippet person(f)}
-  <li><Avatar name={f.username} url={f.avatar} size={44} /><span class="g"><a href="/u/{f.username}">{f.username}</a>{#if f.status === 'friends' && 'solves' in f}<small>{f.team ? f.team + ', ' : ''}{f.rank ? `peringkat ${f.rank}, ${f.solves} solve` : 'belum ada solve'}</small>{:else if 'mutual' in f}<small>{f.mutual ? `${f.mutual} teman yang sama` : `bergabung ${when(f.created_at)}`}</small>{/if}</span>
+  <li><Avatar name={f.username} url={f.avatar || pics.get(f.id)} size={44} /><span class="g"><a href="/u/{f.username}">{f.username}</a>{#if f.status === 'friends' && 'solves' in f}<small>{f.team ? f.team + ', ' : ''}{f.rank ? `peringkat ${f.rank}, ${f.solves} solve` : 'belum ada solve'}</small>{:else if 'mutual' in f}<small>{f.mutual ? `${f.mutual} teman yang sama` : `bergabung ${when(f.created_at)}`}</small>{/if}</span>
     {#if f.status === 'friends' && f.score != null}<b class="p">{num(f.score)}</b>{/if}<FriendButton user={f} onchange={refresh} /></li>
 {/snippet}
 
